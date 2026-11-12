@@ -8,6 +8,7 @@ interface Props {
 	number: number;
 	techs: string[];
 	github?: string;
+	githubBackend?: string;
 	description: string;
 	imageUrl: any;
 	slug: string;
@@ -19,6 +20,7 @@ interface Props {
 const {
 	number,
 	github,
+	githubBackend,
 	imageUrl,
 	techs,
 	title,
@@ -86,7 +88,14 @@ const badgeText =
 				{
 					github && (
 						<Button href={github} target="_blank" variant="outline">
-							GitHub ↗
+							{githubBackend ? "Frontend ↗" : "GitHub ↗"}
+						</Button>
+					)
+				}
+				{
+					githubBackend && (
+						<Button href={githubBackend} target="_blank" variant="outline">
+							Backend API ↗
 						</Button>
 					)
 				}

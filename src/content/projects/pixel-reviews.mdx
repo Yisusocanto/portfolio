@@ -1,44 +1,60 @@
 ---
 title: "Pixel Reviews"
-description: "A social and review platform for video games, inspired by Letterboxd. Discover titles, write detailed reviews, rate games, keep a log of what you've played, and connect with other gamers in a clean and direct environment."
-github: "https://github.com/Yisusocanto/pixel_reviews"
-live: "https://pixel-reviews-livid.vercel.app"
-techs: ["Next js", "Flask", "Postgresql", "React", "Tailwindcss"]
+description: "An open-source social discovery, community review, and cataloging platform for video games. Re-engineered from the ground up in v2 with Next.js 16 (App Router) and an asynchronous FastAPI, PostgreSQL 17, and Redis 7 architecture integrated with IGDB v4."
+github: "https://github.com/Yisusocanto/pixel-reviews-frontend"
+githubBackend: "https://github.com/Yisusocanto/pixel-reviews-api"
+live: "https://pixelreviews.vercel.app"
+techs: ["Next js", "FastAPI", "TypeScript", "Python", "PostgreSQL", "React", "TailwindCSS", "Docker"]
 imageUrl: "../../assets/pixel-reviews-home.png"
-type: "Full Stack"
-year: "2025"
+type: "Flagship Open Source • Full Stack"
+year: "2026"
 category: "project"
 isOpenSource: true
 ---
 
 import { Image } from "astro:assets"
 import GameDetailsMockup from "@/assets/pixel-reviews-game-details.png"
-import FeedMockup from "@/assets/pixel-reviews-feed.png"
+import BentoFeaturesMockup from "@/assets/pixel-reviews-feed.png"
+import SearchCatalogMockup from "@/assets/pixel-reviews-search.png"
 
-A website focused on the video game community, structured to offer the best experience for rating, reviewing, and organizing your gaming log without distractions.
+**Pixel Reviews (v2)** is a full-stack, open-source social platform built for players who want an unfiltered space to discover video games, publish honest reviews, curate wishlists, and debate titles with the community. Originally conceived as a monolithic prototype ([v1 — Deprecated](https://github.com/Yisusocanto/pixel_reviews)), the entire platform was re-architected from the ground up into two production-grade repositories: a feature-sliced [Next.js 16 Frontend](https://github.com/Yisusocanto/pixel-reviews-frontend) and a domain-driven, fully asynchronous [FastAPI Backend Service](https://github.com/Yisusocanto/pixel-reviews-api).
 
-<Image src={GameDetailsMockup} alt="Pixel Reviews Dashboard Mockup" />
+<Image src={GameDetailsMockup} alt="Pixel Reviews v2 Game Detail Page — IGDB Metadata, Storyline, Critic Consensus & Technical Specifications" />
 
 <div id="the-problem">
 ## THE PROBLEM
 </div>
 
-For video game enthusiasts, there was no minimalist, community-focused platform in the style of Letterboxd (for movies) or Goodreads (for books). Existing alternatives are usually ad-saturated news portals or digital storefronts (like Steam) where reviews get lost among memes and performance complaints. The challenge lay in designing a space dedicated purely to logging game activity, cataloging titles, and fostering honest review sharing.
+Video game enthusiasts lacked a focused, design-forward community platform—comparable to Letterboxd for cinema—dedicated strictly to player verdicts and game cataloging. Existing ecosystems suffer from critical product and engineering limitations:
+
+- **Ad-Heavy Portals & Noisy Storefronts**: Mainstream gaming outlets bury player voices beneath sponsored coverage, while digital storefronts (such as Steam) mix genuine critical analysis with one-line memes and hardware troubleshooting complaints.
+- **Flat, Uninformative Averages**: Reducing a game's reception to a single average number hides whether a title is universally loved or deeply polarizing across the player base.
+- **Architectural Bottlenecks in v1**: The first iteration of Pixel Reviews coupled a synchronous Flask backend with tightly bound client state. Scaling on-demand metadata hydration from third-party game databases, managing OAuth token lifecycles, and supporting high-concurrency social feeds demanded an entirely new asynchronous architecture, strict domain separation, and resilient caching.
+
+<Image src={BentoFeaturesMockup} alt="Pixel Reviews v2 Interactive Bento Showcase — 5-Star Rating, Score Spread Histogram & Threaded Replies" />
 
 <div id="the-solution">
 ## THE SOLUTION
 </div>
 
-Pixel Reviews solves this by providing a modern, clean, and content-centric interface. Users can search for video games using the IGDB database, mark them as played, add them to their wishlist, assign a rating, and write a review. A monthly log was implemented to view gaming history, along with a profile system showcasing user gaming stats (total games, average rating, favorite genre).
+I re-engineered **Pixel Reviews v2** as a decoupled, high-performance web platform combining an editorial dark-mode interface with a resilient asynchronous backend:
 
-<Image src={FeedMockup} alt="Pixel Reviews Game Details & Writing Review UI Mockup" />
+- **On-Demand IGDB v4 Hydration & Rich Game Pages**: Real-time catalog discovery powered by the Twitch/Amazon IGDB v4 API, hydrating high-resolution box art, 1080p screenshot carousels, storylines, official YouTube trailers, aggregated critic consensus scores, developer/publisher credits, and direct store links (Steam, PlayStation, Xbox, Nintendo).
+- **Transparent Rating Spreads & Community Feeds**: Players rate titles from 1 to 5 stars alongside detailed written reviews. Every game page computes a full 5-to-1 star distribution histogram alongside community averages, accompanied by an interactive feed with likes and threaded replies.
+- **Feature-Sliced Next.js 16 Architecture**: Organized by domain under `features/` (`games`, `reviews`, `comments`, `likes`, `wishlists`, `users`, `settings`, `genres`, `platforms`), combining Server Components for SEO-indexed game and profile routes with Server Actions and `@tanstack/react-query` infinite queries for instant client mutations.
+- **Domain-Driven FastAPI Backend**: Structured across 12 independent domain modules enforcing a strict `Router -> Service -> Repository` pattern via FastAPI dependency injection, backed by `SQLModel`, `SQLAlchemy 2.0` (`asyncpg`), and `Alembic` migrations on PostgreSQL 17.
+- **Public Player Profiles & Curated Wishlists**: Customizable profiles featuring immutable avatar storage on **Cloudflare R2**, lifetime review statistics, and personal game wishlists.
+
+<Image src={SearchCatalogMockup} alt="Pixel Reviews v2 Live Debounced Autocomplete Search & Popular Games Catalog" />
 
 <div id="technical-challenges">
 ## TECHNICAL CHALLENGES
 </div>
 
-Several significant challenges were faced during the development of this Full-Stack application:
+Rebuilding Pixel Reviews as a flagship production system involved solving several deep full-stack engineering challenges:
 
-- **IGDB API Synchronization**: Consuming video game data in real time required configuring a cache layer in PostgreSQL and handling external API rate limits to prevent bottlenecks when loading the catalog.
-- **Real-Time Average Calculation**: Computing average ratings from thousands of users and generating star distribution histograms required optimizing relational queries using SQL indexing and aggregation via SQLAlchemy in Flask.
-- **Interactive User Experience**: To make logging a game instantaneous, a global state synchronization system with React Context and modal forms was implemented on the Frontend, minimizing unnecessary page reloads.
+- **Resilient Cache-Aside & Fail-Open Strategy (Redis 7 + IGDB v4)**: Consuming IGDB v4 at scale requires managing Twitch OAuth2 client-credentials tokens and avoiding upstream rate limits. I engineered `IgdbService` with a **Cache-Aside** layer using `redis.asyncio` to cache both active OAuth tokens and serialized search/game payloads. Crucially, the cache client is designed with **Fail-Open degradation**—if Redis experiences an outage or latency spike, requests transparently fall back to upstream resolution without dropping user traffic.
+- **Stateless Dual Authentication & Automatic Token Rotation**: Implemented end-to-end authentication bridging **Auth.js v5 (NextAuth)** on the Next.js edge with stateless `PyJWT` (`access` + `refresh` tokens) on FastAPI. Supports both `bcrypt` credentials and **Google OAuth 2.0** ID token verification, automatically rotating expiring access tokens in the background and enforcing SHA-256 hashed single-use password recovery flows dispatched asynchronously via **Resend**.
+- **Distributed Rate Limiting & Lifecycle Pooling**: Protected sensitive authentication and password-reset endpoints against brute-force abuse using `SlowAPI` backed by Redis for distributed IP and account-level rate limiting. Managed persistent outbound `httpx.AsyncClient` connection pools, Redis pools, and SQLAlchemy async engine disposal cleanly through FastAPI's `lifespan` context manager.
+- **Cloudflare R2 Media Pipeline & Orphan Cleanup**: Built an S3-compatible `StorageService` (`boto3`) targeting **Cloudflare R2** for profile avatars, generating immutable object keys for CDN caching while automatically purging orphaned avatar blobs whenever a user updates their photo.
+- **Automated CI/CD & Isolated Integration Testing**: Configured GitHub Actions pipelines for both repositories. The backend test suite (`pytest` + `pytest-asyncio`) provisions an isolated `pixel_reviews_test` PostgreSQL database automatically and overrides external infrastructure (`MailerService`, `StorageService`, `IgdbService`) via FastAPI `dependency_overrides`, while the frontend pipeline enforces strict `tsc` typechecking, `ESLint`, `Vitest` unit suites, and production Next.js builds.
