@@ -9,6 +9,13 @@ interface Props {
 }
 
 const { description, title } = Astro.props;
+const siteUrl = Astro.site ?? new URL("https://jesusocanto.me");
+const canonicalURL = new URL(Astro.url.pathname, siteUrl).href;
+const ogImageURL = new URL("/og-image.jpg", siteUrl).href;
+const metaDescription =
+	description.length > 158
+		? `${description.slice(0, 155).replace(/\s+\S*$/, "")}...`
+		: description;
 ---
 
 <!doctype html>
@@ -29,36 +36,27 @@ const { description, title } = Astro.props;
 		/>
 
 		<title>{title}</title>
-		<meta name="description" content={description} />
-		<link rel="canonical" href="https://portfolio-five-drab-34.vercel.app" />
+		<meta name="description" content={metaDescription} />
+		<link rel="canonical" href={canonicalURL} />
 
 		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
+		<meta property="og:description" content={metaDescription} />
 		<meta property="og:type" content="website" />
-		<meta
-			property="og:url"
-			content="https://portfolio-five-drab-34.vercel.app"
-		/>
+		<meta property="og:url" content={canonicalURL} />
 		<meta
 			property="og:site_name"
 			content="Jesus Ocanto | Full Stack Developer"
 		/>
 		<meta property="og:locale" content="en_US" />
-		<meta
-			property="og:image"
-			content="https://portfolio-five-drab-34.vercel.app/og-image.jpg"
-		/>
+		<meta property="og:image" content={ogImageURL} />
 		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:heigth" content="630" />
+		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="Jesus Ocanto Portfolio preview" />
 
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
-		<meta
-			name="twitter:image"
-			content="https://portfolio-five-drab-34.vercel.app/og-image.jpg"
-		/>
+		<meta name="twitter:description" content={metaDescription} />
+		<meta name="twitter:image" content={ogImageURL} />
 	</head>
 	<body
 		class="w-full max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 pb-12 min-h-screen flex flex-col justify-between">

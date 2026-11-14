@@ -1,12 +1,20 @@
 ---
 import Button from "@/components/ui/Button.astro";
 import Link from "@/components/ui/Link.astro";
+
+interface Props {
+	isPage?: boolean;
+}
+
+const { isPage = false } = Astro.props;
+const HeadingTag = isPage ? "h1" : "h2";
 ---
 
 <section class="w-full">
-	<h1
+	<HeadingTag
 		class="text-5xl sm:text-7xl md:text-8xl lg:text-display-lg mb-12 tracking-tighter uppercase"
-		>CONTACT</h1>
+		>CONTACT</HeadingTag
+	>
 	<div class="flex flex-col lg:flex-row justify-between gap-16 lg:gap-32">
 		<div class="flex flex-1 flex-col gap-12">
 			<div>
