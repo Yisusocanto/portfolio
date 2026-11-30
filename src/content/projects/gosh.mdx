@@ -1,0 +1,55 @@
+---
+title: "gosh"
+description: "A fast, modern, keyboard-driven Terminal UI (TUI) built in Go for managing Docker & Docker Compose deployments on remote VPS servers over SSH—without memorizing long commands or juggling multiple SSH sessions."
+github: "https://github.com/Yisusocanto/gosh"
+techs: ["Go", "Docker", "SSH", "Bubble Tea", "YAML"]
+imageUrl: "../../assets/gosh-cover.png"
+type: "CLI / TUI • DevOps & Systems"
+year: "2026"
+category: "project"
+isOpenSource: true
+---
+
+import { Image } from "astro:assets"
+import GoshLogs from "@/assets/gosh-logs.png"
+import GoshSystem from "@/assets/gosh-system.png"
+
+**gosh** is an open-source, keyboard-driven Terminal User Interface (TUI) engineered in **Go** with **Bubble Tea v2**, **Lip Gloss v2**, and `golang.org/x/crypto/ssh`. It turns remote VPS container operations into a unified, responsive control deck—letting developers inspect Docker Compose stacks, stream live logs, monitor host resources, and execute quick remote commands over a single persistent SSH connection.
+
+<div id="the-problem">
+## THE PROBLEM
+</div>
+
+Managing containerized production workloads across remote VPS instances typically devolves into repetitive, error-prone terminal workflows:
+
+- **Session Sprawl & Context Switching**: Checking container status, tailing service logs, verifying RAM/disk usage, and running quick deployment commands often requires juggling three or four concurrent SSH terminals per server.
+- **Verbose, Memorization-Heavy Commands**: Typing `docker compose -f deploy/docker-compose.prod.yml logs -f --tail=200 api` repeatedly slows down incident response and invites costly typos when operating on live stacks.
+- **Heavyweight Alternatives**: Full web-based container dashboards require opening extra ports, configuring reverse proxies, and running persistent agents on the host—unnecessary overhead for lean VPS setups that already expose SSH.
+
+<Image src={GoshLogs} alt="gosh Live Streaming Log Viewer — Real-Time Container Logs with Severity Highlighting" />
+
+<div id="the-solution">
+## THE SOLUTION
+</div>
+
+I built **gosh** as a zero-agent, single-binary TUI that connects directly over standard SSH and organizes everyday Docker operations into four keyboard-first workspace tabs:
+
+- **Multi-Server Profile Manager**: Save, edit, delete, and switch between multiple VPS servers directly inside the TUI, persisted cleanly in YAML (`~/.config/gosh/config.yaml` on Unix or `%AppData%\gosh\config.yaml` on Windows), alongside direct CLI flags (`gosh -s production`) for one-shot connections.
+- **Smart Compose Project Discovery (`p`)**: Automatically discovers running stacks via `docker compose ls` and scans the remote host for Compose files—including custom filenames like `docker-compose.prod.yml` nested inside `deploy/` directories.
+- **Complete Service & Stack Lifecycle Control**: Interactive services table with color-coded status pills (`RUNNING`, `EXITED`, `DOWN`, `RESTART`, `UNHEALTHY`), images, uptime, and ports. Toggle seamlessly between Compose project services and all VPS containers (`a`), operate on individual services (`u`/`s`/`r`), or orchestrate the full stack (`U`/`S`/`R`/`D`/`P`/`B`) with confirmation dialogs guarding destructive actions.
+- **Real-Time Streaming Log Viewer**: Inspect the last 200 lines or toggle live follow mode (`f` / `docker compose logs -f`) for a single service or the entire stack, complete with automatic `WARN`/`ERROR` severity highlighting and vim-style navigation (`g`/`G`).
+- **VPS Health & Live Docker Stats**: Consolidates host telemetry—hostname, OS, uptime, CPU cores and load average, visual RAM and root disk progress bars, Docker version, and live per-container `docker stats`—into one view.
+- **Quick Remote Console**: Run ad-hoc commands (`git status`, `git pull`, `ls -la`) automatically scoped to the active remote project directory with built-in command history.
+
+<Image src={GoshSystem} alt="gosh System Monitor — VPS Host Telemetry, RAM and Disk Bars, and Live Docker Container Stats" />
+
+<div id="technical-challenges">
+## TECHNICAL CHALLENGES
+</div>
+
+Engineering a reliable, cross-platform SSH and Docker TUI in Go required solving several low-level systems and UI architecture challenges:
+
+- **Cross-Platform SSH Transport & Strict Host Verification**: Built `internal/sshclient` on `golang.org/x/crypto/ssh` with strict `~/.ssh/known_hosts` fingerprint verification by default, background keep-alive heartbeats, and seamless `ssh-agent` integration across Linux, macOS, and Windows OpenSSH named pipes (via `github.com/Microsoft/go-winio`). Every remote command is context-cancellable, dispatching `SIGTERM` and tearing down SSH sessions cleanly on timeout or exit.
+- **Decoupled, Unit-Testable Docker Layer**: Separated the SSH transport from Docker operations in `internal/docker` through a minimal `Runner` interface (`Run` and `Stream`). This enables deterministic unit testing of Compose command generation, shell-safe path escaping, JSON output parsing (`docker compose ps`, `docker stats`), and remote host metrics parsing without requiring a live VPS.
+- **Non-Blocking Streaming in Bubble Tea v2**: Designed the `internal/tui` state machine following the Elm architecture so long-running SSH commands, periodic health refreshes, and continuous log streams execute asynchronously without blocking keyboard input, modal dialogs, or viewport scrolling.
+- **Config Migration & Cross-Platform Release Automation**: Implemented `internal/config` with strict IPv4/IPv6 address and key-path resolution plus automatic migration from legacy single-server configs. Automated CI (`go test -v ./...`, `go vet ./...`) and cross-platform binary builds for Linux, macOS, and Windows via GitHub Actions Releases, alongside one-command installation via `go install github.com/Yisusocanto/gosh@latest`.
