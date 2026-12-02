@@ -1,0 +1,55 @@
+---
+title: "Venezuela Tasas Bot"
+description: "Bot automatizado de Telegram que entrega tasas oficiales del Banco Central de Venezuela (BCV) en tiempo real y programadas (USD, EUR, TRY, RUB). Incluye envíos diarios a las 8:00 AM, menús interactivos y persistencia asíncrona en PostgreSQL."
+github: "https://github.com/Yisusocanto/venezuela-tasas-bot"
+techs: ["Python", "PostgreSQL", "Telegram", "Docker"]
+imageUrl: "../../../assets/venezuela-tasas-bot-1.jpg"
+type: "Automatización y Backend"
+year: "2026"
+category: "project"
+isOpenSource: true
+role: "Ingeniero Backend"
+highlights:
+  - "Cola asíncrona en python-telegram-bot + asyncio con difusión diaria a las 8:00 AM (VET)"
+  - "Persistencia en PostgreSQL con SQLAlchemy 2.0, asyncpg y migraciones Alembic"
+  - "Validación estricta con Pydantic + httpx y reintentos con backoff exponencial"
+  - "Configuración Docker multi-stage optimizada para mínimo consumo de memoria"
+---
+
+import { Image } from "astro:assets"
+import BotMockup from "@/assets/venezuela-tasas-bot-1.jpg"
+
+Bot de Telegram automatizado y asíncrono diseñado para mantener informados al instante a usuarios, comercios y equipos financieros con las tasas oficiales del Banco Central de Venezuela (BCV). Al consumir la API pública de Venezuela Tasas, ofrece consultas bajo demanda y notificaciones diarias confiables.
+
+<Image src={BotMockup} alt="Vista del bot de Telegram Venezuela Tasas" />
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+En el entorno económico venezolano, las tasas oficiales publicadas por el Banco Central de Venezuela (BCV) rigen precios comerciales, nóminas y facturación tanto en pymes como en corporaciones.
+
+Sin embargo, comercios y usuarios enfrentan fricciones recurrentes:
+- **Consultas manuales lentas**: El portal oficial del banco central sufre tiempos de carga lentos o caídas en horas pico cuando se publican nuevas tasas.
+- **Olvidos en notificaciones**: Comerciantes, contadores y freelancers deben recordar revisar la tasa cada mañana antes de facturar o cobrar en punto de venta.
+- **Fricción en el flujo diario**: Alternar constantemente entre aplicaciones de mensajería y navegadores ralentiza operaciones comerciales rápidas.
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Desarrollé **Venezuela Tasas Bot**, un bot ligero y resiliente que actúa como asistente financiero automatizado dentro de Telegram:
+
+- **Tasas Bajo Demanda**: Mediante `/rates` o `/start`, los usuarios obtienen al instante los valores oficiales vigentes para Dólar (USD), Euro (EUR), Rublo (RUB) y Lira Turca (TRY).
+- **Suscripciones Diarias Programadas**: Una cola en segundo plano difunde automáticamente las tasas actualizadas cada mañana a las 8:00 AM (hora de Venezuela) a todos los canales y usuarios suscritos.
+- **Registro Persistente de Suscriptores**: Las suscripciones y preferencias se almacenan en base de datos relacional para sobrevivir reinicios del servidor sin interrupciones.
+- **Recuperación ante Fallos**: Polling asíncrono con backoff exponencial evita pérdida de envíos ante caídas temporales de red o ralentizaciones de la API origen.
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+- **Concurrencia Asíncrona y Colas de Tareas**: Construido sobre `python-telegram-bot` y `asyncio`, garantizando ejecución no bloqueante al distribuir notificaciones a miles de chats registrados respetando los límites de tasa de Telegram.
+- **Persistencia Asíncrona en Base de Datos**: Capa de datos con `SQLAlchemy 2.0` y `asyncpg` sobre PostgreSQL, gestionada con migraciones `Alembic` para evolucionar el esquema sin tiempo de inactividad.
+- **Modelado Tipado de Datos**: Uso de `Pydantic` y `httpx` para validar estrictamente cada respuesta de los endpoints origen antes de renderizar tarjetas formateadas.
+- **Contenerización Productiva**: Configuración multi-stage en `Docker` para desarrollo local consistente, pruebas de staging y despliegue con bajo consumo de memoria.

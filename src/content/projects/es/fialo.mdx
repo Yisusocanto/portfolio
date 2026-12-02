@@ -1,0 +1,71 @@
+---
+title: "Fialo"
+description: "Solución móvil multiplataforma diseñada para pequeños y medianos comercios —bodegas, abastos y tiendas locales— que necesitan gestionar cuentas fiadas, controlar deudas de clientes y registrar abonos en tiempo real."
+github: "https://github.com/Yisusocanto/fialo"
+techs: ["Nest js", "Expo", "React Native", "TypeScript", "PostgreSQL", "Prisma", "TailwindCSS"]
+imageUrl: "../../../assets/fialo-1.png"
+type: "Móvil y Full Stack"
+year: "2025"
+category: "project"
+isOpenSource: true
+role: "Desarrollador Móvil y Backend"
+highlights:
+  - "Backend multi-tenant en NestJS + Prisma ORM aislando clientes e historiales por comercio"
+  - "Precisión financiera sin errores de redondeo usando Decimal.js en cargos, abonos y totales"
+  - "Invalidación instantánea de sesiones JWT al desactivar un empleado desde administración"
+  - "App React Native + Expo con gráfico SVG comparativo de 7 días y flujos con bottom-sheet"
+---
+
+import { Image } from "astro:assets"
+import FialoMockup from "@/assets/fialo-1.png"
+import FialoTransactions from "@/assets/fialo-2.jpg"
+import FialoCustomer from "@/assets/fialo-3.jpg"
+
+Aplicación móvil multiplataforma diseñada para modernizar el control de créditos en bodegas y comercios de barrio. Reemplaza los cuadernos de papel y cálculos manuales por un libro contable móvil multi-tenant con métricas financieras en tiempo real, límites de crédito y registro inmediato de pagos.
+
+<Image src={FialoMockup} alt="Presentación móvil de la suite Fialo" />
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+En Latinoamérica y mercados emergentes, los comercios de cercanía (bodegas, abastos y tiendas locales) dependen del crédito informal ("fiado") para fidelizar clientes e impulsar sus ventas diarias. Sin embargo, este flujo suele llevarse en libretas escritas a mano o papeles sueltos.
+
+Esto genera fricciones operativas constantes:
+- **Discrepancias contables frecuentes**: Anotaciones ilegibles, hojas perdidas y deudas olvidadas provocan pérdidas directas de ingresos y roces con los clientes.
+- **Nula visibilidad en tiempo real**: Los dueños carecen de una cifra inmediata de cuentas por cobrar, dificultando evaluar el capital de trabajo o fijar topes de crédito seguros.
+- **Desincronización del equipo**: Varios empleados anotando pedidos y cobros durante el día genera pagos omitidos, registros duplicados o movimientos sin respaldo.
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Fialo ofrece una plataforma móvil rápida y enfocada en el flujo diario de propietarios y empleados:
+
+- **Arquitectura Multi-Tenant**: Cada negocio opera en aislamiento total, con su propio directorio de clientes, historial de movimientos y configuración de tienda.
+- **Control de Roles y Revocación Inmediata**: Distingue entre administradores y empleados. Los empleados registran clientes, otorgan créditos y anotan abonos con rapidez, mientras los administradores supervisan métricas, reportes y personal.
+- **Panel Financiero en Tiempo Real**: Consolida el total por cobrar al instante con filtros por periodo (Hoy, Esta Semana, Este Mes e Histórico) y un gráfico SVG comparativo de 7 días entre créditos otorgados y cobros recibidos.
+- **Fichas de Clientes y Límites de Crédito**: Perfiles completos con cédula, teléfono, estado activo/inactivo y techos de crédito personalizados para evitar sobreendeudamiento.
+- **Pagos Flexibles y Verificación de Referencia**: Soporte para múltiples métodos, incluyendo pago móvil y transferencias bancarias con registro de referencia.
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-8 my-12">
+	<div class="flex flex-col items-center gap-3">
+		<Image src={FialoTransactions} alt="Historial de movimientos y transacciones en Fialo" class="max-w-[280px] shadow-lg border border-primary/20" />
+		<span class="text-xs uppercase tracking-widest text-primary/60 font-mono">Movimientos y Ledger</span>
+	</div>
+	<div class="flex flex-col items-center gap-3">
+		<Image src={FialoCustomer} alt="Detalle de cliente y gestión de crédito en Fialo" class="max-w-[280px] shadow-lg border border-primary/20" />
+		<span class="text-xs uppercase tracking-widest text-primary/60 font-mono">Perfil Crediticio del Cliente</span>
+	</div>
+</div>
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+Construir una aplicación financiera confiable con rendimiento nativo multiplataforma requirió resolver puntos técnicos clave:
+
+- **Precisión Decimal sin Pérdida por Punto Flotante**: Un libro contable no tolera errores de redondeo de JavaScript. Integré `Decimal.js` entre el backend NestJS y Prisma ORM para garantizar aritmética decimal exacta en débitos, créditos y agregaciones históricas.
+- **Aislamiento Estricto Multi-Tenant**: Implementé un patrón repositorio y middleware de tenancy en NestJS que acota automáticamente cada consulta al comercio autenticado, evitando fugas entre cuentas.
+- **Invalidación Instantánea de Sesiones Stateless**: Cuando un administrador desactiva a un trabajador, los permisos se validan dinámicamente e invalidan las sesiones JWT activas entre dispositivos sin polling pesado.
+- **UX Móvil Ágil para Mostrador**: Diseñé una interfaz táctil en React Native, Expo y Tailwind CSS (NativeWind) con `@gorhom/bottom-sheet` y gestos nativos para registrar abonos en segundos durante horas pico.

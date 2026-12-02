@@ -1,38 +1,127 @@
 ---
-import Navbar from "@/components/Navbar.astro";
+import Header from "@/components/Header.astro";
 import Footer from "@/components/sections/Footer.astro";
-import Analytics from '@vercel/analytics/astro'
+import Analytics from "@vercel/analytics/astro";
 import "@/styles/global.css";
+import {
+	getAlternatePaths,
+	ogLocale,
+	stripTrailingSlash,
+	useTranslations,
+	type Lang,
+} from "@/i18n/utils";
 
 interface Props {
 	title: string;
 	description: string;
+	lang: Lang;
+	image?: string;
+	type?: "website" | "article";
+	jsonLd?: object | object[];
+	noindex?: boolean;
 }
 
-const { description, title } = Astro.props;
+const {
+	description,
+	title,
+	lang,
+	image,
+	type = "website",
+	jsonLd,
+	noindex = false,
+} = Astro.props;
+
+const t = useTranslations(lang);
 const siteUrl = Astro.site ?? new URL("https://jesusocanto.me");
-const canonicalURL = new URL(Astro.url.pathname, siteUrl).href;
-const ogImageURL = new URL("/og-image.jpg", siteUrl).href;
+const currentPath = stripTrailingSlash(Astro.url.pathname);
+const alts = getAlternatePaths(currentPath);
+
+const canonicalURL = noindex
+	? new URL(currentPath, siteUrl).href
+	: new URL(alts[lang], siteUrl).href;
+
+const enURL = new URL(alts.en, siteUrl).href;
+const esURL = new URL(alts.es, siteUrl).href;
+
+const ogImageURL = image
+	? new URL(image, siteUrl).href
+	: new URL("/og-image.jpg", siteUrl).href;
+
 const metaDescription =
 	description.length > 158
 		? `${description.slice(0, 155).replace(/\s+\S*$/, "")}...`
 		: description;
+
+const alternateLocale = lang === "en" ? ogLocale.es : ogLocale.en;
+const jsonLdItems = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+	lang={lang}
+	data-alt-en={!noindex ? alts.en : undefined}
+	data-alt-es={!noindex ? alts.es : undefined}
+>
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
+
+		<script is:inline>
+			(function () {
+				var html = document.documentElement;
+				try {
+					var storedTheme = localStorage.getItem("theme");
+					var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+					if (storedTheme === "dark" || (!storedTheme && prefersDark)) {
+						html.classList.remove("light");
+						html.classList.add("dark");
+					} else {
+						html.classList.remove("dark");
+						html.classList.add("light");
+					}
+				} catch (e) {}
+
+				html.classList.add("js");
+
+				try {
+					var currentLang = html.getAttribute("lang");
+					var altEs = html.getAttribute("data-alt-es");
+					var ua = navigator.userAgent || "";
+					var isBot = /bot|crawl|spider|slurp|lighthouse|headless/i.test(ua) || navigator.webdriver;
+					if (currentLang === "en" && altEs && !isBot) {
+						var storedLang = localStorage.getItem("lang");
+						var wantEs = false;
+						if (storedLang === "es" || storedLang === "en") {
+							wantEs = storedLang === "es";
+						} else {
+							var browserLang = (
+								(navigator.languages && navigator.languages[0]) ||
+								navigator.language ||
+								""
+							).toLowerCase();
+							wantEs = browserLang.startsWith("es");
+						}
+						if (wantEs) {
+							location.replace(altEs + location.search + location.hash);
+						}
+					}
+				} catch (e) {}
+			})();
+		</script>
+
+		<meta name="theme-color" content="#fdfaf3" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap"
 			rel="stylesheet"
 		/>
 
@@ -40,34 +129,63 @@ const metaDescription =
 		<meta name="description" content={metaDescription} />
 		<link rel="canonical" href={canonicalURL} />
 
+		{
+			noindex ? (
+				<meta name="robots" content="noindex" />
+			) : (
+				<>
+					<link rel="alternate" hreflang="en" href={enURL} />
+					<link rel="alternate" hreflang="es" href={esURL} />
+					<link rel="alternate" hreflang="x-default" href={enURL} />
+				</>
+			)
+		}
+
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={metaDescription} />
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={type} />
 		<meta property="og:url" content={canonicalURL} />
-		<meta
-			property="og:site_name"
-			content="Jesus Ocanto | Full Stack Developer"
-		/>
-		<meta property="og:locale" content="en_US" />
+		<meta property="og:site_name" content="Jesús Ocanto | Full-Stack Developer" />
+		<meta property="og:locale" content={ogLocale[lang]} />
+		<meta property="og:locale:alternate" content={alternateLocale} />
 		<meta property="og:image" content={ogImageURL} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Jesus Ocanto Portfolio preview" />
+		<meta property="og:image:alt" content={t("meta.ogAlt")} />
 
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={metaDescription} />
 		<meta name="twitter:image" content={ogImageURL} />
-		<Analytics/>
+
+		{
+			jsonLdItems.map((item) => (
+				<script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
+			))
+		}
+
+		<Analytics />
 	</head>
-	<body
-		class="w-full max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 pb-12 min-h-screen flex flex-col justify-between">
-		<header class="sticky top-0 z-50 flex justify-end py-4 mb-8 sm:mb-12 pointer-events-none">
-			<div class="pointer-events-auto">
-				<Navbar />
-			</div>
-		</header>
-		<slot />
-		<Footer />
+	<body id="top" class="min-h-screen flex flex-col justify-between">
+		<a
+			href="#main"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-primary focus:text-on-primary focus:px-4 focus:py-2 focus:text-xs focus:font-mono focus:uppercase focus:tracking-widest"
+		>
+			{t("a11y.skip")}
+		</a>
+
+		<div class="scroll-progress" aria-hidden="true"></div>
+
+		<Header lang={lang} />
+
+		<main id="main" tabindex="-1" class="flex-1">
+			<slot />
+		</main>
+
+		<Footer lang={lang} />
+
+		<script>
+			import "@/scripts/ui";
+		</script>
 	</body>
 </html>

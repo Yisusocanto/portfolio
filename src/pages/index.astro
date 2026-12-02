@@ -1,23 +1,5 @@
 ---
-import "../styles/global.css";
-import Layout from "../layouts/Layout.astro";
-import Overview from "@/components/sections/Overview.astro";
-import Experience from "@/components/sections/Experience.astro";
-import Projects from "@/components/sections/Projects.astro";
-import Hero from "@/components/sections/Hero.astro";
-import Contact from "@/components/Contact.astro";
-import Skills from "@/components/sections/Skills.astro";
+import HomePage from "@/views/HomePage.astro";
 ---
 
-<Layout
-	title="Jesús Ocanto | Full Stack Developer & Digital Artisan"
-	description="Full-Stack Software Engineer building high-performance web apps, scalable APIs, and mobile products with Python (FastAPI), TypeScript, Next.js, and Go.">
-	<main class="flex flex-col gap-14 sm:gap-20 md:gap-28 mb-16">
-		<Hero />
-		<Experience />
-		<Projects />
-		<Skills />
-		<Overview />
-		<Contact />
-	</main>
-</Layout>
+<HomePage lang="en" />

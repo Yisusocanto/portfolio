@@ -1,0 +1,50 @@
+---
+import { Icon } from "astro-icon/components";
+
+const stack = [
+	{ name: "Python", icon: "python" },
+	{ name: "FastAPI", icon: "fastapi" },
+	{ name: "TypeScript", icon: "typescript" },
+	{ name: "Next.js", icon: "nextjs" },
+	{ name: "React", icon: "react" },
+	{ name: "Go", icon: "go" },
+	{ name: "PostgreSQL", icon: "postgresql" },
+	{ name: "Docker", icon: "docker" },
+	{ name: "NestJS", icon: "nestjs" },
+	{ name: "Expo", icon: "expo" },
+	{ name: "Astro", icon: "astro" },
+	{ name: "TailwindCSS", icon: "tailwindcss" },
+];
+---
+
+<section
+	aria-label="Technology stack"
+	class="w-full border-y border-primary/15 bg-surface/70 py-4 overflow-hidden marquee-wrap select-none"
+>
+	<div class="marquee-track items-center">
+		<ul class="flex items-center gap-10 pr-10 shrink-0">
+			{
+				stack.map((item) => (
+					<li class="inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-primary/80 shrink-0">
+						<Icon name={item.icon} class="w-4 h-4 shrink-0" />
+						<span>{item.name}</span>
+						<span class="text-alert/60 pl-4" aria-hidden="true">
+							/
+						</span>
+					</li>
+				))
+			}
+		</ul>
+		<ul class="flex items-center gap-10 pr-10 shrink-0" aria-hidden="true">
+			{
+				stack.map((item) => (
+					<li class="inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-primary/80 shrink-0">
+						<Icon name={item.icon} class="w-4 h-4 shrink-0" />
+						<span>{item.name}</span>
+						<span class="text-alert/60 pl-4">/</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

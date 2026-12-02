@@ -1,0 +1,47 @@
+---
+import { localizePath, type Lang } from "@/i18n/utils";
+import { profile } from "@/data/profile";
+
+interface Props {
+	lang: Lang;
+	class?: string;
+}
+
+const { lang, class: className = "" } = Astro.props;
+const homeHref = localizePath("/", lang);
+---
+
+<a
+	href={homeHref}
+	aria-label={`${profile.name} — ${lang === "es" ? "Inicio" : "Home"}`}
+	class:list={[
+		"inline-flex items-center gap-3 text-primary group transition-opacity hover:opacity-80 shrink-0",
+		className,
+	]}
+>
+	<svg
+		width="28"
+		height="28"
+		viewBox="0 0 64 64"
+		fill="none"
+		aria-hidden="true"
+		class="w-7 h-7 shrink-0"
+	>
+		<rect width="64" height="64" fill="currentColor" />
+		<path
+			fill="var(--semantic-bg)"
+			d="M22 12h7v30h-7zM8 35h21v7H8zM8 27h7v15H8z"
+		/>
+		<path
+			fill="var(--semantic-bg)"
+			fill-rule="evenodd"
+			d="M34 12h22v30H34zM40 18v18h10V18z"
+		/>
+		<rect x="8" y="48" width="48" height="3" fill="#e73737" />
+	</svg>
+	<span
+		class="hidden sm:inline font-neuehaasdisplay text-sm uppercase tracking-[0.14em] font-medium"
+	>
+		{profile.name}
+	</span>
+</a>

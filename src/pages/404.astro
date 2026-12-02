@@ -1,0 +1,37 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Button from "@/components/ui/Button.astro";
+import Separator from "@/components/ui/Separator.astro";
+import { useTranslations } from "@/i18n/utils";
+
+const t = useTranslations("en");
+---
+
+<Layout
+	lang="en"
+	title={t("notFound.title")}
+	description={t("notFound.description")}
+	noindex={true}
+>
+	<section class="container-page py-20 sm:py-28 flex flex-col gap-8">
+		<span class="text-xs font-mono uppercase tracking-[0.25em] text-alert">
+			404 / Error
+		</span>
+		<h1 class="text-5xl sm:text-7xl md:text-8xl font-neuehaasdisplay uppercase tracking-tighter text-primary leading-none">
+			{t("notFound.heading")}
+		</h1>
+		<Separator />
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-base text-secondary/85 max-w-2xl">
+			<p>The page you are looking for does not exist or has been moved.</p>
+			<p lang="es">La página que buscas no existe o fue movida.</p>
+		</div>
+		<div class="flex flex-wrap gap-4 pt-2">
+			<Button href="/" variant="primary">
+				Back to Home (EN) →
+			</Button>
+			<Button href="/es" variant="outline">
+				Ir al Inicio (ES) →
+			</Button>
+		</div>
+	</section>
+</Layout>

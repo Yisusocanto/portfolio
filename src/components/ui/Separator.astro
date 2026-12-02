@@ -1,1 +1,9 @@
-<div class="h-0.5 w-full bg-secondary/10"></div>
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<div class:list={["h-px w-full bg-primary/15", className]} aria-hidden="true"></div>

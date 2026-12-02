@@ -1,0 +1,67 @@
+---
+title: "La Parada - Carnicería & Lácteos"
+description: "Sistema ERP integral y de gestión productiva construido para una carnicería comercial y planta procesadora de lácteos. Controla recepción diaria de leche cruda, lotes por receta, inventario por lote, ventas multimoneda y cuentas por cobrar/pagar."
+type: "Experiencia Laboral • Full Stack"
+imageUrl: "../../../assets/carniceria-la-parada-1.png"
+year: "2026"
+category: "work"
+isOpenSource: false
+role: "Desarrollador Full-Stack"
+highlights:
+  - "Trazabilidad completa desde recepción de leche cruda hasta venta al detalle por lote"
+  - "Motor de producción por recetas con cálculo automático de rendimiento (litros por kilogramo)"
+  - "Libro contable bimoneda (USD / VES) con captura inmutable de tasa de cambio por transacción"
+  - "Backend modular en FastAPI (Repository/Service) e interfaz táctil en Next.js + TanStack Table"
+techs: ["Next js", "FastAPI", "Postgresql", "React", "Tailwindcss", "TypeScript"]
+---
+
+import { Image } from "astro:assets"
+import LaParadaDashboard from "@/assets/carniceria-la-parada-1.png"
+import LaParadaInventario from "@/assets/carniceria-la-parada-2.png"
+import LaParadaProveedores from "@/assets/carniceria-la-parada-3.png"
+import LaParadaVentas from "@/assets/carniceria-la-parada-4.png"
+
+Plataforma ERP especializada desarrollada para digitalizar y automatizar el ciclo operativo completo de una carnicería comercial y planta procesadora de lácteos artesanales. Unifica compras a proveedores, recepción de leche cruda e insumos químicos, manufactura por lotes, control de inventario en tiempo real y punto de venta multimoneda.
+
+<Image src={LaParadaDashboard} alt="Panel ejecutivo de La Parada" />
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+Las plantas procesadoras de lácteos y carnicerías manejan bienes perecederos con conversiones productivas variables. A diferencia del comercio minorista tradicional, la planta recibe leche cruda por volumen (litros) e insumos químicos que se transforman físicamente en múltiples productos terminados (queso duro, semiduro, suero) con rendimientos cambiantes.
+
+Antes de la plataforma, la operación dependía de planillas en papel y hojas de cálculo aisladas, generando vulnerabilidades críticas:
+- **Falta de visibilidad en rendimientos**: Imposibilidad de calcular en tiempo real los rendimientos de transformación (litros consumidos por kilogramo de queso), ocultando los costos reales de producción.
+- **Vencimientos sin trazabilidad por lote**: Dificultad para controlar existencias por lote específico de fabricación, aumentando errores de rotación y merma.
+- **Fricción bimoneda**: Operar en una economía con doble moneda (USD y Bolívares) obligaba a conversiones manuales constantes en caja, elevando el margen de error.
+- **Fragmentación de créditos a proveedores**: Ausencia de un registro centralizado que vinculara recepciones de cisternas de leche con cuentas por pagar y abonos parciales.
+
+<Image src={LaParadaInventario} alt="Matriz de inventario por lotes en La Parada" />
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Desarrollé una aplicación web modular respaldada por un backend rápido en FastAPI y un tablero moderno en Next.js que conecta todas las áreas:
+
+- **Recepción y Verificación de Insumos**: Formularios dedicados para registrar llegadas de leche cruda, pruebas de calidad e insumos químicos, generando automáticamente la deuda correspondiente con el proveedor.
+- **Motor de Recetas y Producción por Lotes**: Permite a los maestros queseros registrar tandas de producción, consumo de materia prima y producto terminado con cálculo automático de rendimiento.
+- **Control de Inventario por Lote**: Matriz interactiva que detalla disponibilidad exacta por producto, presentación (bloques, hormas, bolsas), fecha de elaboración y costo de lote.
+- **Punto de Venta Bimoneda**: Los cajeros facturan por peso (Kg) o unidad preempacada, calculando subtotales dinámicos en USD y Bolívares con tasas en tiempo real.
+- **Cuentas por Pagar y Cobrar**: Módulo completo para emisión de créditos, abonos parciales y saldos pendientes de clientes y proveedores.
+
+<Image src={LaParadaVentas} alt="Desglose de ventas multimoneda en La Parada" />
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+Construir una plataforma industrial exigió resolver requerimientos estrictos de lógica de negocio y consistencia de datos:
+
+- **Modelado de Transformación Dinámica por Lotes**: Diseñé un esquema relacional en PostgreSQL con SQLModel que representa recepción de materia prima, lotes multiproducto e inventario terminado sin redundancia, garantizando trazabilidad total hasta la venta al consumidor.
+- **Integridad Transaccional Bimoneda**: Implementé registros monetarios inmutables que capturan la tasa de cambio exacta en el instante de cada operación, asegurando reportes históricos matemáticamente consistentes ante fluctuaciones cambiarias.
+- **Arquitectura Modular de Servicios en FastAPI**: Estructuré el backend con capas limpias de repositorio y servicio mediante inyección de dependencias, aislando cálculos complejos (rendimientos, descuento de stock, liquidación de créditos) del enrutamiento HTTP.
+- **Interfaz Industrial Responsiva**: Construí un dashboard accesible en Next.js, TanStack Table y Tailwind CSS con modo oscuro de alto contraste optimizado para terminales táctiles en planta y mostrador.
+
+<Image src={LaParadaProveedores} alt="Libro de cuentas y deudas a proveedores en La Parada" />

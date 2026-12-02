@@ -1,0 +1,115 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import Separator from "@/components/ui/Separator.astro";
+import Button from "@/components/ui/Button.astro";
+import { ArrowRight } from "@lucide/astro";
+import { getAllOrdered, getPersonal, getWork } from "@/lib/projects";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [workExperiences, personalProjects, allProjects] = await Promise.all([
+	getWork(lang),
+	getPersonal(lang),
+	getAllOrdered(lang),
+]);
+---
+
+<Layout
+	lang={lang}
+	title={t("meta.projects.title")}
+	description={t("meta.projects.description")}
+>
+	<div class="container-page flex flex-col gap-16 pt-8 sm:pt-12 pb-12">
+		<header>
+			<span class="text-[11px] uppercase tracking-[0.25em] text-primary/65 font-mono mb-3 block">
+				{t("projects.eyebrow").replace("{count}", String(allProjects.length))}
+			</span>
+			<h1
+				class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal leading-[0.94] mb-6 tracking-tighter uppercase font-neuehaasdisplay text-primary"
+			>
+				{t("projects.titlePre")}{" "}
+				<span class="font-serif italic normal-case tracking-normal text-primary/90">
+					{t("projects.titleAccent")}
+				</span>
+			</h1>
+			<Separator />
+		</header>
+
+		<!-- Section 1: Work Experience -->
+		<section class="flex flex-col gap-10">
+			<div class="flex flex-col sm:flex-row justify-between sm:items-baseline gap-2">
+				<div>
+					<span class="text-[11px] uppercase tracking-[0.25em] text-primary/60 font-mono block mb-1">
+						01 / {t("section.work.eyebrow")}
+					</span>
+					<h2 class="text-2xl sm:text-4xl font-normal uppercase tracking-tight font-neuehaasdisplay text-primary">
+						{t("projects.workTitle")}
+					</h2>
+				</div>
+				<span class="text-xs uppercase font-mono tracking-widest text-primary/60">
+					{t("projects.workSub")}
+				</span>
+			</div>
+
+			<div class="flex flex-col gap-10">
+				{
+					workExperiences.map((project, i) => (
+						<ProjectCard project={project} lang={lang} index={i} variant="list" />
+					))
+				}
+			</div>
+		</section>
+
+		<Separator />
+
+		<!-- Section 2: Personal & Open Source Projects -->
+		<section class="flex flex-col gap-10">
+			<div class="flex flex-col sm:flex-row justify-between sm:items-baseline gap-2">
+				<div>
+					<span class="text-[11px] uppercase tracking-[0.25em] text-primary/60 font-mono block mb-1">
+						02 / {t("section.projects.eyebrow")}
+					</span>
+					<h2 class="text-2xl sm:text-4xl font-normal uppercase tracking-tight font-neuehaasdisplay text-primary">
+						{t("projects.personalTitle")}
+					</h2>
+				</div>
+				<span class="text-xs uppercase font-mono tracking-widest text-primary/60">
+					{t("projects.personalSub").replace("{count}", String(personalProjects.length))}
+				</span>
+			</div>
+
+			<div class="flex flex-col gap-10">
+				{
+					personalProjects.map((project, i) => (
+						<ProjectCard project={project} lang={lang} index={i} variant="list" />
+					))
+				}
+			</div>
+		</section>
+
+		<Separator />
+
+		<section class="flex flex-col items-center gap-6 text-center py-10" data-reveal>
+			<span class="text-[11px] uppercase tracking-[0.25em] text-primary/60 font-mono">
+				{t("projects.ctaEyebrow")}
+			</span>
+			<h2 class="text-3xl sm:text-5xl md:text-6xl font-normal uppercase tracking-tighter leading-none font-neuehaasdisplay text-primary">
+				{t("projects.ctaTitle")}
+			</h2>
+			<p class="max-w-md text-secondary/80 font-light text-base leading-relaxed">
+				{t("projects.ctaLead")}
+			</p>
+			<Button href={localizePath("/contact", lang)} variant="primary" class="px-8 py-4 mt-2">
+				{t("projects.ctaBtn")}
+				<ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+			</Button>
+		</section>
+	</div>
+</Layout>

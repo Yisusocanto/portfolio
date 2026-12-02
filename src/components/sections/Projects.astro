@@ -1,71 +1,72 @@
 ---
 import ProjectCard from "@/components/ProjectCard.astro";
-import Separator from "@/components/ui/Separator.astro";
+import SectionHeader from "@/components/ui/SectionHeader.astro";
 import Button from "@/components/ui/Button.astro";
-import { getCollection } from "astro:content";
+import { ArrowRight } from "@lucide/astro";
+import { getAllOrdered, getPersonal } from "@/lib/projects";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
 
-const allProjects = await getCollection("projects");
-const priorityOrder = [
-	"pixel-reviews",
-	"gosh",
-	"fialo",
-	"venezuela-tasas-bot",
-	"venezuela-tasas",
-	"smart-link",
-];
-const personalProjects = allProjects
-	.filter((p) => p.data.category !== "work")
-	.sort((a, b) => {
-		const aIdx = priorityOrder.indexOf(a.id);
-		const bIdx = priorityOrder.indexOf(b.id);
-		return (aIdx !== -1 ? aIdx : 99) - (bIdx !== -1 ? bIdx : 99);
-	});
-const featuredProjects = personalProjects.slice(0, 4);
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const personalProjects = await getPersonal(lang);
+const allProjects = await getAllOrdered(lang);
+
+const flagship = personalProjects[0];
+const secondary = personalProjects.slice(1, 4);
+const projectsHref = localizePath("/projects", lang);
 ---
 
-<section id="projects" class="py-10">
-	<div class="mb-14">
-		<div
-			class="flex flex-col sm:flex-row justify-between items-baseline gap-4 mb-3">
-			<div>
-				<span
-					class="text-xs uppercase tracking-[0.25em] text-primary/70 font-mono mb-2 block">
-					02 / Software & Mobile Apps
-				</span>
-				<h3
-					class="text-4xl sm:text-6xl md:text-7xl font-normal uppercase tracking-tighter leading-none font-neuehaasdisplay text-primary">
-					SELECTED PROJECTS
-				</h3>
-			</div>
-			<Button
-				href="/projects"
-				variant="ghost"
-				class="text-xs p-0 tracking-widest font-semibold flex items-center gap-1.5 hover:text-primary transition-colors">
-				View all projects ({personalProjects.length}) →
-			</Button>
-		</div>
-		<Separator />
-	</div>
+<section id="projects" class="container-page scroll-mt-24">
+	<SectionHeader
+		index="02"
+		eyebrow={t("section.projects.eyebrow")}
+		titlePre={t("section.projects.titlePre")}
+		titleAccent={t("section.projects.titleAccent")}
+	>
+		<Button href={projectsHref} variant="ghost" class="text-xs tracking-[0.18em]">
+			{t("section.projects.viewAll").replace("{count}", String(personalProjects.length))}
+			<ArrowRight class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+		</Button>
+	</SectionHeader>
 
-	<div class="flex flex-col gap-20 md:gap-32">
+	<div class="flex flex-col gap-10">
 		{
-			featuredProjects.map((project, i) => (
+			flagship && (
 				<ProjectCard
-					title={project.data.title}
-					description={project.data.description}
-					imageUrl={project.data.imageUrl}
-					techs={project.data.techs}
-					type={project.data.type}
-					slug={project.id}
-					reverse={i % 2 != 0}
+					project={flagship}
+					lang={lang}
+					index={0}
+					variant="feature"
+					isFlagship={true}
 				/>
-			))
+			)
+		}
+
+		{
+			secondary.length > 0 && (
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+					{secondary.map((project, idx) => (
+						<ProjectCard
+							project={project}
+							lang={lang}
+							index={idx + 1}
+							variant="grid"
+						/>
+					))}
+				</div>
+			)
 		}
 	</div>
 
-	<div class="flex justify-center mt-16 sm:mt-24">
-		<Button href="/projects" variant="primary" class="px-8 py-4">
-			Explore All Works ({allProjects.length}) →
+	<div class="flex justify-center mt-12 sm:mt-16" data-reveal>
+		<Button href={projectsHref} variant="primary" class="px-8 py-4">
+			{t("section.projects.exploreAll").replace("{count}", String(allProjects.length))}
+			<ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
 		</Button>
 	</div>
 </section>

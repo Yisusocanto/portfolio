@@ -1,0 +1,56 @@
+---
+title: "Todo Technology"
+description: "Sistema ERP/MES de gestión de producción a la medida para una empresa de sublimación y confección textil a gran escala. Sincroniza ventas con diseño gráfico, corte, planchado, costura y despacho en tiempo real con trazabilidad total por pedido."
+type: "Experiencia Laboral • Full Stack"
+imageUrl: "../../../assets/todo-technology-1.png"
+year: "2026"
+category: "work"
+isOpenSource: false
+role: "Desarrollador Full-Stack"
+highlights:
+  - "Sincronización en tiempo real entre ventas, diseño gráfico, corte, planchado, costura y despacho"
+  - "Esquema híbrido EAV en PostgreSQL para especificaciones dinámicas sin tablas vacías"
+  - "Generación automática de fichas técnicas en PDF y códigos QR para cambios de estado en un clic"
+  - "Infraestructura dockerizada multi-stage con hooks de recuperación en el ciclo lifespan de la API"
+techs: ["FastAPI", "Next js", "Postgresql", "React", "Tailwindcss", "Docker"]
+---
+
+import TodoTechnologyPedidoDetalle from "@/assets/todo-technology-3.png"
+import TodoTechnologyPedidos from "@/assets/todo-technology-2.png"
+import TodoTechnologyCreacion from "@/assets/todo-technology-4.png"
+import { Image } from "astro:assets"
+
+Sistema ERP/MES de gestión de producción diseñado a la medida para una empresa de sublimación y manufactura textil a gran escala. La plataforma sincroniza en tiempo real al departamento de ventas con diseño gráfico, corte de tela, sublimado, costura y despacho, garantizando trazabilidad absoluta de cada orden.
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+La empresa dependía de flujos heredados que provocaban fricción operativa, retrasos en la programación y pérdida de datos. El desafío principal radicaba en la extrema variabilidad de los productos (gorras, chaquetas, cintas/lanyards). Cada tipo de prenda requería especificaciones dinámicas y condicionales (algunas permiten técnicas de estampado combinadas, otras exigen opciones mutuamente excluyentes como "Con/Sin Capucha" y otras requieren instrucciones escritas a mano). Modelar esa flexibilidad en una base de datos relacional tradicional —sin generar decenas de tablas vacías ni complicar la interfaz— representaba el mayor obstáculo arquitectónico.
+
+<Image src={TodoTechnologyPedidoDetalle} alt="Vista de detalle de pedido en Todo Technology" />
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Diseñé y construí una plataforma web modular en Docker que unifica todo el ciclo de vida del producto:
+
+- **Módulo de Ventas**: Creación dinámica de pedidos con validación financiera integrada para abonos y anticipos.
+- **Panel de Administración**: Creador visual de esquemas que permite a los administradores configurar campos personalizados con etiquetas en español (selección única, selección múltiple, botones de radio y texto libre).
+- **Tableros de Producción**: Colas de trabajo interactivas optimizadas por rol operativo (diseñadores, cortadores, costureros) que muestran únicamente la información exacta necesaria para su etapa actual.
+- **Infraestructura Dockerizada**: Contenerización completa de la arquitectura (FastAPI, Next.js y PostgreSQL) con configuraciones optimizadas tanto para desarrollo local como para despliegue en producción.
+- **Fichas y Recibos PDF**: Generación automatizada de hojas técnicas de producción y códigos QR para transiciones de estado en un clic.
+
+<Image src={TodoTechnologyPedidos} alt="Vista general de pedidos en Todo Technology" />
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+- **Arquitectura de Datos Híbrida (EAV Dinámico)**: Resolví la variabilidad de productos extendiendo el modelo relacional tradicional en PostgreSQL con un esquema capaz de persistir selecciones múltiples y texto libre dentro de la misma tabla intermedia, optimizando consultas mediante indexación adecuada.
+- **Entorno Híbrido y Builds Multi-stage**: Diseñé una estrategia con Docker Compose que aísla PostgreSQL en contenedor durante desarrollo local mientras permite hot-reload nativo de Next.js Turbopack y FastAPI en Windows, junto a imágenes multi-stage ligeras con `weasyprint` para producción.
+- **Procesamiento y Aplanamiento de Datos**: Implementé algoritmos de aplanamiento en el cliente (`flatMap`) para transformar selecciones complejas de interfaz en payloads planos hacia la API, combinados con agregaciones en servidor que consolidan piezas idénticas para el área de corte sin redundancia visual.
+- **Resiliencia en Despliegue Cloud (Railway)**: Para suplir la falta de acceso SSH interactivo permanente en despliegues Nixpacks de Railway, integré un hook de emergencia en el ciclo de arranque (`lifespan`) de la API capaz de detectar variables de entorno específicas para reactivar cuentas o restablecer credenciales administrativas de forma segura durante el boot.
+
+<Image src={TodoTechnologyCreacion} alt="Vista de creación de pedido en Todo Technology" />

@@ -3,11 +3,17 @@ title: "Venezuela Tasas Bot"
 description: "An automated Telegram bot that provides real-time and scheduled Central Bank of Venezuela (BCV) exchange rates (USD, EUR, TRY, RUB). Features daily push notifications at 8:00 AM, on-demand interactive currency menus, and async PostgreSQL subscriber persistence."
 github: "https://github.com/Yisusocanto/venezuela-tasas-bot"
 techs: ["Python", "PostgreSQL", "Telegram", "Docker"]
-imageUrl: "../../assets/venezuela-tasas-bot-1.jpg"
+imageUrl: "../../../assets/venezuela-tasas-bot-1.jpg"
 type: "Automation & Backend"
 year: "2026"
 category: "project"
 isOpenSource: true
+role: "Backend Engineer"
+highlights:
+  - "Async python-telegram-bot + asyncio job queue broadcasting daily 8:00 AM VET rate updates"
+  - "SQLAlchemy 2.0 + asyncpg PostgreSQL persistence with Alembic migrations across restarts"
+  - "Strict Pydantic + httpx payload validation with exponential-backoff error recovery"
+  - "Multi-stage Docker setup optimized for lean production memory footprint"
 ---
 
 import { Image } from "astro:assets"

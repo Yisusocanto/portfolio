@@ -1,0 +1,45 @@
+---
+title: "Venezuela Tasas"
+description: "Aplicación web full-stack con tasas oficiales en tiempo real e históricas del Banco Central de Venezuela (BCV). Pensada para empresas y desarrolladores que necesitan datos financieros confiables vía API REST e interfaz interactiva."
+github: "https://github.com/Yisusocanto/venezuela-tasas"
+live: "https://venezuela-tasas.vercel.app"
+techs: ["Next js", "FastAPI", "Postgresql", "React", "Tailwindcss"]
+imageUrl: "../../../assets/venezuela-tasas-1.png"
+type: "Full Stack"
+year: "2026"
+category: "project"
+isOpenSource: true
+role: "Desarrollador Full-Stack"
+highlights:
+  - "Scraper diario automatizado en FastAPI con cron de respaldo ante caídas del portal BCV"
+  - "Serie histórica indexada en PostgreSQL con caché para servir una API REST pública"
+  - "Calculadora de divisas, consulta por rango de fechas y gráficos responsivos en Next.js"
+---
+
+import VenezuelaTasasChart from "@/assets/venezuela-tasas-2.png"
+import VenezuelaTasasHome from "@/assets/venezuela-tasas-3.png"
+import {Image} from "astro:assets"
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+En Venezuela, empresas, desarrolladores y particulares necesitan consultar diariamente las tasas oficiales para facturación, contabilidad y planificación financiera. Sin embargo, el Banco Central de Venezuela (BCV) solo publica los valores en su sitio web sin ofrecer una API oficial, obligando a cada equipo a mantener scrapers propios frágiles ante cambios de estructura o caídas del portal.
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Venezuela Tasas centraliza esta información en una plataforma confiable. El backend en FastAPI ejecuta un scraper diario automatizado sobre el sitio del BCV, almacena las tasas en PostgreSQL y expone una API REST pública y rápida. El frontend en Next.js y React muestra las tasas vigentes, incluye calculadora de conversión, consulta por rango histórico y gráficos interactivos de tendencia.
+
+<Image src={VenezuelaTasasChart} alt="Gráfico histórico de tasas de cambio en Venezuela Tasas" />
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+- **Web Scraping Resiliente**: El sitio del BCV presenta caídas y timeouts frecuentes. El scraper incorpora manejo estricto de excepciones, timeouts controlados y un cron de respaldo para capturar la tasa apenas el portal responde.
+- **Rendimiento de la API**: Para responder rápido a integraciones de terceros, se indexaron los campos de fecha en PostgreSQL y se implementó caché de consultas sobre rangos históricos.
+- **UX y Visualización de Datos**: Convertir tablas crudas en tendencias claras requirió gráficos responsivos adaptados a móvil junto a estados skeleton para mantener alta la velocidad percibida.
+
+<Image src={VenezuelaTasasHome} alt="Página principal y calculadora de Venezuela Tasas" />

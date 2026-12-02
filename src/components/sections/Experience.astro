@@ -1,90 +1,120 @@
 ---
 import Chip from "@/components/ui/Chip.astro";
 import Button from "@/components/ui/Button.astro";
-import Separator from "@/components/ui/Separator.astro";
-import { getCollection } from "astro:content";
+import SectionHeader from "@/components/ui/SectionHeader.astro";
 import { Image } from "astro:assets";
+import { ArrowRight } from "@lucide/astro";
+import { getWork } from "@/lib/projects";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
 
-const allProjects = await getCollection("projects");
-const workPriorityOrder = ["todo-technology", "carniceria-la-parada"];
-const workExperiences = allProjects
-	.filter((p) => p.data.category === "work")
-	.sort((a, b) => {
-		const aIdx = workPriorityOrder.indexOf(a.id);
-		const bIdx = workPriorityOrder.indexOf(b.id);
-		return (aIdx !== -1 ? aIdx : 99) - (bIdx !== -1 ? bIdx : 99);
-	});
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const workExperiences = await getWork(lang);
 ---
 
 {
 	workExperiences.length > 0 && (
-		<section id="experience" class="py-10">
-			<div class="mb-12">
-				<div class="flex flex-col sm:flex-row justify-between items-baseline gap-4 mb-3">
-					<div>
-						<span class="text-xs uppercase tracking-[0.25em] text-primary/70 font-mono mb-2 block">
-							01 / Professional Career
-						</span>
-						<h3 class="text-4xl sm:text-6xl md:text-7xl font-normal uppercase tracking-tighter leading-none font-neuehaasdisplay text-primary">
-							WORK EXPERIENCE
-						</h3>
-					</div>
-					<div class="flex items-center gap-2">
-						<span class="text-xs uppercase tracking-widest font-mono text-primary/70 font-semibold border border-primary/20 bg-primary/5 px-3 py-1">
-							Enterprise & Commercial Production
-						</span>
-					</div>
-				</div>
-				<Separator />
-			</div>
+		<section id="work" class="container-page scroll-mt-24">
+			<SectionHeader
+				index="01"
+				eyebrow={t("section.work.eyebrow")}
+				titlePre={t("section.work.titlePre")}
+				titleAccent={t("section.work.titleAccent")}
+			>
+				<span class="inline-block text-[11px] uppercase tracking-widest font-mono text-primary/70 border border-primary/20 bg-primary/5 px-3 py-1">
+					{t("section.work.badge")}
+				</span>
+			</SectionHeader>
 
 			<div class="flex flex-col gap-12 sm:gap-16">
-				{workExperiences.map((work, idx) => (
-					<article class="border border-primary/20 bg-surface shadow-md p-6 sm:p-10 md:p-12 flex flex-col lg:flex-row gap-8 lg:gap-12 items-center">
-						<div class="w-full lg:w-1/2 flex flex-col justify-center">
-							<div class="flex items-center justify-between gap-2 mb-3">
-								<span class="text-[10px] tracking-[0.25em] font-semibold font-mono uppercase text-primary/70">
-									{work.id === "todo-technology"
-										? "Enterprise MES / ERP Platform"
-										: "Enterprise ERP & Dairy Production"}
-								</span>
-								<span class="text-xs uppercase tracking-widest font-mono text-primary/70 font-semibold border border-primary/20 bg-primary/5 px-2.5 py-0.5">
-									{work.data.year}
-								</span>
-							</div>
-							<h4 class="text-3xl sm:text-4xl md:text-5xl font-normal font-neuehaasdisplay mb-4 uppercase tracking-tighter leading-none text-primary">
-								<a href={`/projects/${work.id}`} class="hover:opacity-75 transition-opacity">
-									{work.data.title}
-								</a>
-							</h4>
-							<p class="mb-6 text-sm sm:text-base font-sfuidisplay font-light leading-relaxed text-secondary/85">
-								{work.data.description}
-							</p>
-							<div class="flex gap-2 flex-wrap mb-8">
-								{work.data.techs.map((tech) => (
-									<Chip icon={tech.replace(" ", "").toLowerCase()}>{tech}</Chip>
-								))}
-							</div>
-							<div class="pt-4 border-t border-primary/10 flex flex-wrap gap-4 items-center">
-								<Button href={`/projects/${work.id}`} variant="primary">
-									Case Study & System Breakdown →
-								</Button>
-							</div>
-						</div>
+				{workExperiences.map((work, idx) => {
+					const { data } = work.entry;
+					const href = localizePath(`/projects/${work.slug}`, lang);
+					const paddedIdx = (idx + 1).toString().padStart(2, "0");
+					const altText = t("card.screenshotAlt").replace("{title}", data.title);
 
-						<div class="w-full lg:w-1/2">
-							<a
-								href={`/projects/${work.id}`}
-								class="block border border-primary/20 bg-surface overflow-hidden aspect-16/10 group shadow-sm hover:border-primary/50 transition-all duration-500">
-								<Image
-									src={work.data.imageUrl}
-									alt={`Mockup de ${work.data.title}`}
-									class="w-full h-full object-cover filter brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
-								/>
-							</a>
-						</div>
-					</article>
-				))}
+					return (
+						<article
+							class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
+							data-reveal
+						>
+							<!-- Left Sticky Timeline Column -->
+							<div class="lg:col-span-3 lg:sticky lg:top-24 flex flex-col gap-2 border-l-2 border-primary/25 pl-4 py-1">
+								<span class="text-xs font-mono uppercase tracking-[0.2em] text-alert font-semibold">
+									{paddedIdx} / {data.year}
+								</span>
+								<span class="text-xs font-mono uppercase tracking-widest text-primary/70">
+									{data.type}
+								</span>
+								{data.role && (
+									<span class="text-sm font-medium text-primary pt-1">
+										{data.role}
+									</span>
+								)}
+							</div>
+
+							<!-- Right Production Card -->
+							<div class="lg:col-span-9 border border-primary/20 bg-surface p-6 sm:p-8 lg:p-10 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center group hover:border-primary/45 transition-colors duration-300">
+								<div class="xl:col-span-6 flex flex-col gap-5">
+									<h3 class="text-3xl sm:text-4xl font-neuehaasdisplay uppercase tracking-tighter text-primary leading-none">
+										<a href={href} class="hover:opacity-75 transition-opacity">
+											{data.title}
+										</a>
+									</h3>
+
+									<p class="text-sm sm:text-base font-sfuidisplay font-light leading-relaxed text-secondary/85">
+										{data.description}
+									</p>
+
+									{data.highlights && data.highlights.length > 0 && (
+										<ul class="flex flex-col gap-2 pt-3 border-t border-primary/10 text-xs sm:text-sm text-secondary/85">
+											{data.highlights.map((item) => (
+												<li class="flex items-start gap-2.5">
+													<span class="text-alert shrink-0" aria-hidden="true">
+														—
+													</span>
+													<span>{item}</span>
+												</li>
+											))}
+										</ul>
+									)}
+
+									<div class="flex flex-wrap gap-1.5 pt-1">
+										{data.techs.map((tech) => (
+											<Chip icon={tech}>{tech}</Chip>
+										))}
+									</div>
+
+									<div class="pt-4 border-t border-primary/10 flex flex-wrap gap-3 items-center">
+										<Button href={href} variant="primary">
+											{t("card.readCaseStudy")}
+											<ArrowRight class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+										</Button>
+									</div>
+								</div>
+
+								<div class="xl:col-span-6">
+									<a
+										href={href}
+										class="block border border-primary/20 bg-surface overflow-hidden aspect-16/9 group-hover:border-primary/45 transition-colors"
+									>
+										<Image
+											src={data.imageUrl}
+											alt={altText}
+											widths={[480, 800, 1200]}
+											sizes="(min-width: 1024px) 42vw, 100vw"
+											class="w-full h-full object-contain brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
+										/>
+									</a>
+								</div>
+							</div>
+						</article>
+					);
+				})}
 			</div>
 		</section>
 	)

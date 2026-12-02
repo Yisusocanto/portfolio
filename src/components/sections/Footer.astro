@@ -1,20 +1,101 @@
 ---
 import Link from "@/components/ui/Link.astro";
+import { Icon } from "astro-icon/components";
+import { ArrowUp } from "@lucide/astro";
+import { profile } from "@/data/profile";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
 ---
 
-<footer
-	class="flex flex-col sm:flex-row justify-between text-center gap-2 items-center h-20 w-full py-10 border-t mt-40 mb-10">
-	<h3>JESUS OCANTO</h3>
-	<span class="text-primary/40"
-		>&copy 2026 JESUS OCANTO. ALL RIGHTS RESERVED.</span
-	>
-	<div class="flex gap-2">
-		<Link target="_blank" href="https://github.com/Yisusocanto">Github</Link>
-		<Link target="_blank" href="https://www.linkedin.com/in/jesus-ocanto"
-			>Linkedin</Link
+<footer class="border-t border-primary/20 mt-28 pt-12 pb-8 select-none overflow-hidden">
+	<div class="container-page flex flex-col gap-12">
+		<!-- Top Row: Email, Socials & Back to top -->
+		<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+			<div class="flex flex-col gap-1.5">
+				<span class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60">
+					{t("contact.emailLabel")}
+				</span>
+				<a
+					href={`mailto:${profile.email}`}
+					class="text-lg sm:text-xl font-medium text-primary underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors"
+				>
+					{profile.email}
+				</a>
+			</div>
+
+			<div class="flex flex-wrap items-center gap-5">
+				<Link
+					target="_blank"
+					href={profile.socials.github}
+					class="inline-flex items-center gap-2 text-xs font-mono tracking-widest"
+				>
+					<Icon name="simple-icons:github" class="w-3.5 h-3.5" />
+					GitHub
+				</Link>
+				<Link
+					target="_blank"
+					href={profile.socials.linkedin}
+					class="inline-flex items-center gap-2 text-xs font-mono tracking-widest"
+				>
+					<Icon name="simple-icons:linkedin" class="w-3.5 h-3.5" />
+					LinkedIn
+				</Link>
+				<Link
+					target="_blank"
+					href={profile.socials.instagram}
+					class="inline-flex items-center gap-2 text-xs font-mono tracking-widest"
+				>
+					<Icon name="simple-icons:instagram" class="w-3.5 h-3.5" />
+					Instagram
+				</Link>
+				<a
+					href="#top"
+					onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"
+					class="inline-flex items-center gap-1.5 border border-primary/25 px-3 py-1.5 text-[11px] font-mono uppercase tracking-widest text-primary hover:bg-primary hover:text-on-primary transition-colors"
+				>
+					{t("footer.backToTop")}
+					<ArrowUp class="w-3.5 h-3.5" />
+				</a>
+			</div>
+		</div>
+
+		<!-- Nav quick links + metadata -->
+		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-primary/10 pt-6 text-xs font-mono uppercase tracking-widest text-primary/60">
+			<div class="flex flex-wrap gap-5">
+				<a href={localizePath("/", lang)} class="hover:text-primary transition-colors">
+					{t("nav.home")}
+				</a>
+				<a href={localizePath("/projects", lang)} class="hover:text-primary transition-colors">
+					{t("nav.projects")}
+				</a>
+				<a href={localizePath("/about-me", lang)} class="hover:text-primary transition-colors">
+					{t("nav.about")}
+				</a>
+				<a href={localizePath("/contact", lang)} class="hover:text-primary transition-colors">
+					{t("nav.contact")}
+				</a>
+			</div>
+			<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
+				<span>&copy; {year} {profile.name}. {t("footer.rights")}</span>
+				<span class="text-primary/45">{t("footer.builtWith")}</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Giant Full-Bleed Architectural Wordmark -->
+	<div class="w-full px-3 sm:px-6 mt-10 overflow-hidden" aria-hidden="true">
+		<p
+			class="font-neuehaasdisplay uppercase text-center font-normal text-primary/90 whitespace-nowrap select-none leading-[0.9] pt-[0.2em] tracking-[-0.045em]"
+			style="font-size: clamp(2.15rem, 11.4vw, 12.5rem);"
 		>
-		<Link target="_blank" href="https://www.instagram.com/yisus_daniel1984"
-			>Instagram</Link
-		>
+			JESÚS OCANTO
+		</p>
 	</div>
 </footer>

@@ -1,17 +1,28 @@
 ---
 import Chip from "@/components/ui/Chip.astro";
 import Separator from "@/components/ui/Separator.astro";
+import SectionHeader from "@/components/ui/SectionHeader.astro";
+import { useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
 
 const frontend = [
 	"Next js",
 	"React",
+	"TypeScript",
 	"Expo",
 	"React Native",
 	"Astro",
-	"TypeScript",
 	"TailwindCSS",
 ];
+
 const backend = [
+	"Python",
 	"FastAPI",
 	"Nest js",
 	"Flask",
@@ -19,53 +30,58 @@ const backend = [
 	"Prisma",
 	"MongoDB",
 ];
+
 const infra = ["Go", "Docker"];
+
+const practices = [
+	"Redis",
+	"GitHub Actions CI/CD",
+	"pytest",
+	"Vitest",
+	"OAuth 2.0 / JWT",
+	"Cloudflare R2",
+	"SSH",
+];
+
+const categories = [
+	{ title: t("section.skills.cat1"), items: frontend, withIcon: true },
+	{ title: t("section.skills.cat2"), items: backend, withIcon: true },
+	{ title: t("section.skills.cat3"), items: infra, withIcon: true },
+	{ title: t("section.skills.cat4"), items: practices, withIcon: false },
+];
 ---
 
-<section class="w-full py-12 sm:py-16 select-none">
-	<div class="flex flex-col md:flex-row gap-10 md:gap-16 w-full">
-		<div class="w-full md:w-[35%] flex flex-col gap-6 md:sticky md:top-28 h-fit md:pr-4">
-			<div>
-				<span class="text-xs font-semibold uppercase tracking-widest text-primary/60 font-mono">Toolkit</span>
-				<h2 class="text-3xl md:text-4xl lg:text-5xl font-normal uppercase tracking-tighter leading-none mt-2 font-neuehaasdisplay text-primary">
-					Skills &<br />Expertise
-				</h2>
-			</div>
-			<p class="text-base font-light leading-relaxed text-secondary/80 font-sfuidisplay max-w-sm">
-				A curated selection of frameworks, languages, and technologies I specialize in to build robust, performant web and mobile applications.
-			</p>
-		</div>
+<section class="container-page select-none">
+	<SectionHeader
+		index="03"
+		eyebrow={t("section.skills.eyebrow")}
+		titlePre={t("section.skills.titlePre")}
+		titleAccent={t("section.skills.titleAccent")}
+	>
+		<p class="text-sm font-light text-secondary/80 max-w-sm leading-relaxed">
+			{t("section.skills.lead")}
+		</p>
+	</SectionHeader>
 
-		<div class="w-full md:w-[65%] flex flex-col gap-8">
-			<div class="flex flex-col gap-4">
-				<h3 class="text-xs uppercase tracking-widest text-primary/60 font-mono font-bold">01. Frontend & Mobile</h3>
-				<Separator />
-				<div class="flex flex-wrap gap-2.5 mt-2">
-					{frontend.map((skill) => (
-						<Chip icon={skill.replace(" ", "").toLowerCase()}>{skill}</Chip>
-					))}
+	<div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+		{
+			categories.map((cat, i) => (
+				<div
+					class="border border-primary/15 bg-surface p-6 flex flex-col gap-4"
+					data-reveal
+					style={`--reveal-delay: ${i * 75};`}
+				>
+					<h3 class="text-xs uppercase tracking-[0.2em] text-primary/70 font-mono font-semibold">
+						{cat.title}
+					</h3>
+					<Separator />
+					<div class="flex flex-wrap gap-2 pt-1">
+						{cat.items.map((skill) => (
+							<Chip icon={cat.withIcon ? skill : undefined}>{skill}</Chip>
+						))}
+					</div>
 				</div>
-			</div>
-
-			<div class="flex flex-col gap-4">
-				<h3 class="text-xs uppercase tracking-widest text-primary/60 font-mono font-bold">02. Backend & Databases</h3>
-				<Separator />
-				<div class="flex flex-wrap gap-2.5 mt-2">
-					{backend.map((skill) => (
-						<Chip icon={skill.replace(" ", "").toLowerCase()}>{skill}</Chip>
-					))}
-				</div>
-			</div>
-
-			<div class="flex flex-col gap-4">
-				<h3 class="text-xs uppercase tracking-widest text-primary/60 font-mono font-bold">03. Systems & Infra</h3>
-				<Separator />
-				<div class="flex flex-wrap gap-2.5 mt-2">
-					{infra.map((skill) => (
-						<Chip icon={skill.replace(" ", "").toLowerCase()}>{skill}</Chip>
-					))}
-				</div>
-			</div>
-		</div>
+			))
+		}
 	</div>
 </section>

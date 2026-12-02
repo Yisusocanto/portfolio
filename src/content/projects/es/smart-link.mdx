@@ -1,0 +1,44 @@
+---
+title: "Smart Link"
+description: "Plataforma de optimización de enlaces e identidad digital para profesionales y creadores, centralizando múltiples recursos web en una sola página personalizable, veloz y con analítica de clics."
+github: "https://github.com/Yisusocanto/smart-link"
+live: "https://smart-link-frontend-five.vercel.app"
+techs: ["Express", "Next js", "Mongodb", "TailwindCSS", "React"]
+imageUrl: "../../../assets/smart-link-1.png"
+type: "Full Stack"
+year: "2026"
+category: "project"
+isOpenSource: true
+role: "Desarrollador Full-Stack"
+highlights:
+  - "Esquema flexible en MongoDB para configuraciones de diseño y tipos de enlaces variables"
+  - "Páginas en Next.js optimizadas para bajo TTFB con analítica de clics integrada"
+  - "Validación estricta de URLs y sanitización en servidor contra redirecciones abiertas"
+---
+import SmartLinkImage2 from "@/assets/smart-link-2.png"
+import SmartLinkImage3 from "@/assets/smart-link-3.png"
+import {Image} from "astro:assets"
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+Fragmentación de la presencia digital. Profesionales y creadores operan en múltiples plataformas (portafolios, redes sociales, repositorios), pero las biografías tradicionales solo permiten un único enlace, limitando el flujo de tráfico y reduciendo la conversión.
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Un optimizador centralizado que condensa todo el ecosistema digital en una sola URL interactiva. La plataforma ofrece perfiles personalizables, renderizado veloz y analítica de clics para medir la interacción de la audiencia.
+
+<Image src={SmartLinkImage2} alt="Panel de control de Smart Link" />
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+- **Modelado de Datos Dinámico**: Diseño de un esquema extensible en MongoDB capaz de almacenar configuraciones personalizadas de layout y distintos tipos de enlaces sin degradar las consultas.
+- **Rendimiento y Optimización de Carga**: Reducción del Time to First Byte (TTFB) y optimización de entrega de recursos para lograr cargas casi instantáneas y evitar rebotes.
+- **Seguridad en Redirecciones**: Validación estricta de URLs y sanitización en servidor para proteger a los usuarios frente a vulnerabilidades de redirección abierta e inyección de enlaces maliciosos.
+
+<Image src={SmartLinkImage3} alt="Página de inicio de Smart Link" />

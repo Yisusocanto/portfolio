@@ -1,111 +1,236 @@
 ---
 import Button from "@/components/ui/Button.astro";
 import Link from "@/components/ui/Link.astro";
+import CopyEmail from "@/components/ui/CopyEmail.astro";
+import Separator from "@/components/ui/Separator.astro";
+import { Icon } from "astro-icon/components";
+import { ArrowRight } from "@lucide/astro";
+import { profile } from "@/data/profile";
+import { useTranslations, type Lang } from "@/i18n/utils";
 
 interface Props {
+	lang: Lang;
 	isPage?: boolean;
 }
 
-const { isPage = false } = Astro.props;
+const { lang, isPage = false } = Astro.props;
+const t = useTranslations(lang);
 const HeadingTag = isPage ? "h1" : "h2";
 ---
 
-<section class="w-full">
-	<HeadingTag
-		class="text-5xl sm:text-7xl md:text-8xl lg:text-display-lg mb-12 tracking-tighter uppercase"
-		>CONTACT</HeadingTag
-	>
-	<div class="flex flex-col lg:flex-row justify-between gap-16 lg:gap-32">
-		<div class="flex flex-1 flex-col gap-12">
+<section class="container-page" id="contact">
+	<div class="mb-10 sm:mb-14" data-reveal>
+		<span class="text-[11px] uppercase tracking-[0.25em] text-primary/65 font-mono mb-3 block">
+			{t("contact.eyebrow")}
+		</span>
+		<HeadingTag
+			class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal uppercase tracking-tighter leading-[0.92] font-neuehaasdisplay text-primary mb-6"
+		>
+			{t("contact.titlePre")}{" "}
+			<span class="font-serif italic normal-case tracking-normal text-primary/90">
+				{t("contact.titleAccent")}
+			</span>
+		</HeadingTag>
+		<Separator />
+	</div>
+
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+		<div class="lg:col-span-5 flex flex-col gap-10" data-reveal>
 			<div>
-				<h3 class="text-xs uppercase tracking-widest opacity-60 mb-3"
-					>Availability</h3>
-				<p class="text-2xl font-medium leading-tight"
-					>Open to new projects and remote collaborations</p
-				>
+				<h3 class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 mb-2">
+					{t("contact.availabilityLabel")}
+				</h3>
+				<p class="text-xl sm:text-2xl font-medium leading-snug text-primary">
+					{t("contact.availabilityValue")}
+				</p>
 			</div>
+
 			<div>
-				<h3 class="text-xs uppercase tracking-widest opacity-60 mb-3">Email</h3>
-				<p class="text-2xl font-medium break-all">yisusocanto1984@gmail.com</p>
+				<h3 class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 mb-2">
+					{t("contact.emailLabel")}
+				</h3>
+				<CopyEmail lang={lang} />
 			</div>
+
 			<div>
-				<h3 class="text-xs uppercase tracking-widest opacity-60 mb-3"
-					>Socials</h3>
-				<div class="flex flex-col gap-4">
-					<Link target="_blank" href="https://github.com/Yisusocanto"
-						>Github</Link
-					>
-					<Link target="_blank" href="https://www.linkedin.com/in/jesus-ocanto"
-						>Linkedin</Link
-					>
+				<h3 class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 mb-3">
+					{t("contact.socialsLabel")}
+				</h3>
+				<div class="flex flex-wrap gap-4">
 					<Link
 						target="_blank"
-						href="https://www.instagram.com/yisus_daniel1984">Instagram</Link
+						href={profile.socials.github}
+						class="inline-flex items-center gap-2 text-xs font-mono tracking-widest"
 					>
+						<Icon name="simple-icons:github" class="w-3.5 h-3.5" />
+						GitHub
+					</Link>
+					<Link
+						target="_blank"
+						href={profile.socials.linkedin}
+						class="inline-flex items-center gap-2 text-xs font-mono tracking-widest"
+					>
+						<Icon name="simple-icons:linkedin" class="w-3.5 h-3.5" />
+						LinkedIn
+					</Link>
+					<Link
+						target="_blank"
+						href={profile.socials.instagram}
+						class="inline-flex items-center gap-2 text-xs font-mono tracking-widest"
+					>
+						<Icon name="simple-icons:instagram" class="w-3.5 h-3.5" />
+						Instagram
+					</Link>
 				</div>
 			</div>
 		</div>
-		<div class="flex-2 w-full">
+
+		<div class="lg:col-span-7 border border-primary/20 bg-surface p-6 sm:p-8 lg:p-10" data-reveal style="--reveal-delay: 100;">
 			<form
-				action="https://formspree.io/f/xwvzdeyr"
+				action={profile.formspree}
 				method="post"
-				class="flex flex-col gap-10">
-				<div class="flex flex-col sm:flex-row justify-between gap-10">
-					<div class="flex flex-col w-full gap-2">
+				data-contact-form
+				data-msg-sending={t("contact.sending")}
+				data-msg-success={t("contact.success")}
+				data-msg-error={t("contact.error")}
+				class="flex flex-col gap-8"
+			>
+				<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+				<input type="hidden" name="_language" value={lang} />
+
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+					<div class="flex flex-col gap-2">
 						<label
-							for="name"
-							class="text-xs uppercase tracking-widest opacity-60">Name</label
+							for="contact-name"
+							class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/65"
 						>
+							{t("contact.nameLabel")}
+						</label>
 						<input
+							id="contact-name"
 							type="text"
-							placeholder="Your name"
 							name="name"
+							autocomplete="name"
+							placeholder={t("contact.namePlaceholder")}
 							required
 							class="w-full"
 						/>
 					</div>
-					<div class="flex flex-col w-full gap-2">
+
+					<div class="flex flex-col gap-2">
 						<label
-							for="email"
-							class="text-xs uppercase tracking-widest opacity-60">Email</label
+							for="contact-email"
+							class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/65"
 						>
+							{t("contact.emailFieldLabel")}
+						</label>
 						<input
+							id="contact-email"
 							type="email"
-							placeholder="email@example.com"
 							name="email"
+							autocomplete="email"
+							placeholder={t("contact.emailPlaceholder")}
 							required
 							class="w-full"
 						/>
 					</div>
 				</div>
+
 				<div class="flex flex-col gap-2">
 					<label
-						for="subject"
-						class="text-xs uppercase tracking-widest opacity-60">Subject</label
+						for="contact-subject"
+						class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/65"
 					>
+						{t("contact.subjectLabel")}
+					</label>
 					<input
+						id="contact-subject"
 						type="text"
-						placeholder="How can I help you?"
 						name="subject"
+						placeholder={t("contact.subjectPlaceholder")}
 						required
 						class="w-full"
 					/>
 				</div>
+
 				<div class="flex flex-col gap-2">
 					<label
-						for="message"
-						class="text-xs uppercase tracking-widest opacity-60">Message</label
+						for="contact-message"
+						class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/65"
 					>
+						{t("contact.messageLabel")}
+					</label>
 					<textarea
-						placeholder="Tell me about your project..."
+						id="contact-message"
 						name="message"
+						placeholder={t("contact.messagePlaceholder")}
 						required
-						class="h-32 w-full resize-none"></textarea>
+						class="h-32 w-full resize-none"
+					></textarea>
 				</div>
-				<div class="pt-4">
-					<Button variant="primary">Send Message</Button>
+
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+					<Button type="submit" variant="primary" data-submit-btn>
+						<span data-submit-label>{t("contact.submit")}</span>
+						<ArrowRight class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+					</Button>
+
+					<p
+						data-form-status
+						aria-live="polite"
+						class="text-xs font-mono tracking-wide text-primary/80"
+					></p>
 				</div>
 			</form>
 		</div>
 	</div>
 </section>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+	if (form) {
+		const statusEl = form.querySelector<HTMLElement>("[data-form-status]");
+		const submitBtn = form.querySelector<HTMLButtonElement>("button[type='submit']");
+		const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
+		const defaultLabel = submitLabel?.textContent || "";
+
+		form.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const sendingMsg = form.getAttribute("data-msg-sending") || "Sending...";
+			const successMsg = form.getAttribute("data-msg-success") || "Sent!";
+			const errorMsg = form.getAttribute("data-msg-error") || "Error";
+
+			if (submitBtn) submitBtn.disabled = true;
+			if (submitLabel) submitLabel.textContent = sendingMsg;
+			if (statusEl) {
+				statusEl.textContent = "";
+				statusEl.classList.remove("text-alert", "text-emerald-600", "dark:text-emerald-400");
+			}
+
+			try {
+				const res = await fetch(form.action, {
+					method: "POST",
+					body: new FormData(form),
+					headers: { Accept: "application/json" },
+				});
+				if (res.ok) {
+					form.reset();
+					if (statusEl) {
+						statusEl.textContent = successMsg;
+						statusEl.classList.add("text-emerald-600", "dark:text-emerald-400");
+					}
+				} else {
+					throw new Error("Form error");
+				}
+			} catch {
+				if (statusEl) {
+					statusEl.textContent = errorMsg;
+					statusEl.classList.add("text-alert");
+				}
+			} finally {
+				if (submitBtn) submitBtn.disabled = false;
+				if (submitLabel) submitLabel.textContent = defaultLabel;
+			}
+		});
+	}
+</script>
