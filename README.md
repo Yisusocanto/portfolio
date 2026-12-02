@@ -1,38 +1,41 @@
 # Jesús Ocanto — Personal Portfolio
 
-This is the repository for my personal portfolio website, where I showcase my work, experiments, and share a bit about my approach to software development.
+Personal portfolio website for **Jesús Ocanto**, Full-Stack Software Engineer building production web platforms, async APIs, CLI/TUI systems, and mobile applications.
 
-As a Full Stack Developer, I like to focus on building things that are both clean under the hood and smooth to interact with. This site is a reflection of that.
+## Features
+
+- **Bilingual EN / ES Architecture**: Full English (`/`) and Spanish (`/es`) routes with automatic browser/system language detection on first visit, `localStorage` persistence, and manual `EN | ES` switching that preserves the active route.
+- **Technical SEO & Structured Data**: Dynamic canonical URLs, `hreflang` (`en`, `es`, `x-default`), multilingual XML sitemap (`sitemap.xml` with `xhtml:link`), Open Graph / Twitter cards, and Schema.org JSON-LD (`Person`, `WebSite`, `ProfilePage`, `CreativeWork`, `BreadcrumbList`).
+- **Editorial Design System**: Warm Parchment (`#fdfaf3`) and Cocoa Ink (`#472425`) light/dark themes, zero-FOUC theme initialization, scroll-reveal animations honoring `prefers-reduced-motion`, and cross-document view transitions.
 
 ## The Stack
 
-- **Frontend Framework:** [Astro](https://astro.build/) (for fast, content-focused static generation)
-- **Interactive UI:** [React](https://react.dev/)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+- **Framework:** [Astro](https://astro.build/) (Static generation & MDX Content Collections)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Icons:** `@lucide/astro` & `astro-icon` (`@iconify-json/simple-icons`)
+- **Analytics:** Vercel Web Analytics
+
+## Adding or Translating a Case Study
+
+Case studies live in `src/content/projects/` partitioned by locale:
+
+- `src/content/projects/en/<slug>.mdx`
+- `src/content/projects/es/<slug>.mdx`
+
+Both files share the same `<slug>`. Ordering is controlled in `src/lib/projects.ts` (`WORK_ORDER` and `PROJECT_ORDER`). If an `es/` entry is missing for a slug, `getProjects("es")` automatically falls back to the `en/` entry.
 
 ## Running Locally
 
-If you want to clone this project and run it locally, follow these steps:
+```bash
+pnpm install
+pnpm dev
+```
 
-1. Clone the repository:
+Useful scripts:
 
-   ```bash
-   git clone https://github.com/Yisusocanto/portfolio.git
-   cd portfolio
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-3. Start the local development server:
-   ```bash
-   pnpm dev
-   ```
-
-Once started, open [http://localhost:4321](http://localhost:4321) in your browser.
+- `pnpm build` — Build production static site into `dist/`
+- `pnpm check` — Run `astro check` and TypeScript validation
+- `pnpm favicons` — Regenerate `.ico`, Apple Touch, and PWA icons from `public/favicon.svg`
 
 ## License
 

@@ -260,11 +260,15 @@
 .hero-line {
   display: block;
   overflow: hidden;
+  padding-top: 0.22em;
+  margin-top: -0.22em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 .hero-line > span {
   display: inline-block;
-  transform: translateY(105%);
+  transform: translateY(120%);
   animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) forwards;
   animation-delay: calc(var(--d, 0) * 120ms + 80ms);
 }

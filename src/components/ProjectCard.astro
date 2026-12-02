@@ -31,14 +31,14 @@ const extraCount = variant === "grid" ? Math.max(0, data.techs.length - 4) : 0;
 			class="border border-primary/20 bg-surface transition-colors duration-300 hover:border-primary/45 group"
 			data-reveal
 		>
-			<a href={href} class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-				<div class="lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-primary/15 bg-surface aspect-16/10 lg:aspect-auto">
+			<a href={href} class="grid grid-cols-1 lg:grid-cols-12 items-center">
+				<div class="lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-primary/15 bg-surface aspect-16/9">
 					<Image
 						src={data.imageUrl}
 						alt={altText}
 						widths={[480, 800, 1200]}
 						sizes="(min-width: 1024px) 58vw, 100vw"
-						class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
+						class="w-full h-full object-contain brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
 					/>
 				</div>
 
@@ -111,13 +111,13 @@ const extraCount = variant === "grid" ? Math.max(0, data.techs.length - 4) : 0;
 			style={`--reveal-delay: ${(index % 3) * 90};`}
 		>
 			<a href={href} class="flex flex-col h-full">
-				<div class="overflow-hidden border-b border-primary/15 aspect-16/10 bg-surface">
+				<div class="overflow-hidden border-b border-primary/15 aspect-16/9 bg-surface">
 					<Image
 						src={data.imageUrl}
 						alt={altText}
 						widths={[480, 800]}
 						sizes="(min-width: 768px) 33vw, 100vw"
-						class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
+						class="w-full h-full object-contain brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
 					/>
 				</div>
 
@@ -171,14 +171,14 @@ const extraCount = variant === "grid" ? Math.max(0, data.techs.length - 4) : 0;
 		>
 			<a
 				href={href}
-				class="lg:col-span-5 overflow-hidden border border-primary/15 aspect-16/10 bg-surface block"
+				class="lg:col-span-5 overflow-hidden border border-primary/15 aspect-16/9 bg-surface block"
 			>
 				<Image
 					src={data.imageUrl}
 					alt={altText}
 					widths={[480, 800, 1200]}
 					sizes="(min-width: 1024px) 40vw, 100vw"
-					class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
+					class="w-full h-full object-contain brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
 				/>
 			</a>
 

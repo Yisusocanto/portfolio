@@ -100,14 +100,14 @@ const workExperiences = await getWork(lang);
 								<div class="xl:col-span-6">
 									<a
 										href={href}
-										class="block border border-primary/20 bg-surface overflow-hidden aspect-16/10 group-hover:border-primary/45 transition-colors"
+										class="block border border-primary/20 bg-surface overflow-hidden aspect-16/9 group-hover:border-primary/45 transition-colors"
 									>
 										<Image
 											src={data.imageUrl}
 											alt={altText}
 											widths={[480, 800, 1200]}
 											sizes="(min-width: 1024px) 42vw, 100vw"
-											class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
+											class="w-full h-full object-contain brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
 										/>
 									</a>
 								</div>
