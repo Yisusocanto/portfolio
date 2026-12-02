@@ -20,6 +20,8 @@ const projectCollection = defineCollection({
 			year: z.string(),
 			category: z.enum(["work", "project"]).default("project"),
 			isOpenSource: z.boolean().default(false),
+			role: z.string().optional(),
+			highlights: z.array(z.string()).optional(),
 		}),
 });
 

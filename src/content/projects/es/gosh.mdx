@@ -1,0 +1,61 @@
+---
+title: "gosh"
+description: "Interfaz de terminal (TUI) rápida y controlada por teclado construida en Go para gestionar despliegues de Docker y Docker Compose en servidores VPS remotos vía SSH, sin memorizar comandos largos ni abrir múltiples sesiones."
+github: "https://github.com/Yisusocanto/gosh"
+techs: ["Go", "Docker", "SSH", "Bubble Tea", "YAML"]
+imageUrl: "../../../assets/gosh-cover.png"
+type: "CLI / TUI • DevOps y Sistemas"
+year: "2026"
+category: "project"
+isOpenSource: true
+role: "Autor e Ingeniero de Sistemas"
+highlights:
+  - "Binario único en Go sin agentes remotos usando Bubble Tea v2, Lip Gloss v2 y x/crypto/ssh"
+  - "Verificación estricta de ~/.ssh/known_hosts, heartbeats keep-alive y soporte ssh-agent multiplataforma"
+  - "Capa internal/docker desacoplada mediante interfaz Runner para pruebas unitarias deterministas"
+  - "CI con GitHub Actions y releases binarios para Linux, macOS y Windows"
+---
+
+import { Image } from "astro:assets"
+import GoshLogs from "@/assets/gosh-logs.png"
+import GoshSystem from "@/assets/gosh-system.png"
+
+**gosh** es una Terminal User Interface (TUI) open-source guiada por teclado, diseñada en **Go** con **Bubble Tea v2**, **Lip Gloss v2** y `golang.org/x/crypto/ssh`. Convierte la operación de contenedores en VPS remotos en un panel unificado y ágil: permite inspeccionar stacks de Docker Compose, seguir logs en vivo, monitorear recursos del host y ejecutar comandos remotos sobre una única conexión SSH persistente.
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+Administrar cargas en contenedores sobre servidores VPS suele convertirse en un flujo repetitivo y propenso a errores:
+
+- **Dispersión de sesiones y cambio de contexto**: Revisar el estado de contenedores, seguir logs, consultar uso de RAM/disco y ejecutar comandos de despliegue suele obligar a mantener tres o cuatro terminales SSH simultáneas por servidor.
+- **Comandos extensos difíciles de memorizar**: Escribir `docker compose -f deploy/docker-compose.prod.yml logs -f --tail=200 api` una y otra vez frena la respuesta ante incidentes y favorece errores tipográficos en producción.
+- **Alternativas pesadas**: Los paneles web completos exigen abrir puertos adicionales, configurar proxies inversos e instalar agentes persistentes en el servidor, un costo innecesario en VPS minimalistas que ya exponen SSH.
+
+<Image src={GoshLogs} alt="Visor de logs en vivo de gosh con resaltado automático de severidad WARN y ERROR" />
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Construí **gosh** como una TUI en un solo binario, sin agentes en el servidor, que se conecta por SSH estándar y organiza la operación diaria en cuatro pestañas operables por teclado:
+
+- **Gestor de Perfiles Multi-Servidor**: Guarda, edita, elimina y alterna entre múltiples VPS desde la TUI con persistencia en YAML (`~/.config/gosh/config.yaml` en Unix o `%AppData%\gosh\config.yaml` en Windows), además de flags directos (`gosh -s production`).
+- **Descubrimiento Inteligente de Proyectos Compose (`p`)**: Detecta stacks activos vía `docker compose ls` y explora el host buscando archivos Compose, incluyendo rutas anidadas y nombres personalizados como `deploy/docker-compose.prod.yml`.
+- **Control Completo de Servicios y Stacks**: Tabla interactiva con indicadores de estado (`RUNNING`, `EXITED`, `DOWN`, `RESTART`, `UNHEALTHY`), imágenes, uptime y puertos. Alterna entre servicios del proyecto y todos los contenedores del VPS (`a`), controla servicios individuales (`u`/`s`/`r`) o el stack completo (`U`/`S`/`R`/`D`/`P`/`B`) con diálogos de confirmación para acciones destructivas.
+- **Visor de Logs en Tiempo Real**: Inspecciona las últimas 200 líneas o activa el modo seguimiento (`f` / `docker compose logs -f`) por servicio o stack completo, con resaltado automático de `WARN`/`ERROR` y navegación estilo vim (`g`/`G`).
+- **Salud del VPS y Métricas Docker en Vivo**: Reúne telemetría del host —hostname, sistema operativo, uptime, núcleos CPU y carga promedio, barras de RAM y disco, versión de Docker y `docker stats` en vivo por contenedor— en una sola vista.
+- **Consola Remota Rápida**: Ejecuta comandos puntuales (`git status`, `git pull`, `ls -la`) ubicados automáticamente en el directorio del proyecto activo con historial integrado.
+
+<Image src={GoshSystem} alt="Monitor de sistema en gosh con telemetría del VPS, uso de RAM/disco y estadísticas Docker en vivo" />
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+Construir una TUI SSH/Docker confiable y multiplataforma en Go implicó resolver retos de sistemas y arquitectura de estado:
+
+- **Transporte SSH Multiplataforma y Verificación Estricta**: Implementé `internal/sshclient` sobre `golang.org/x/crypto/ssh` con verificación estricta de `~/.ssh/known_hosts` por defecto, heartbeats keep-alive en segundo plano e integración con `ssh-agent` en Linux, macOS y named pipes de OpenSSH en Windows (`github.com/Microsoft/go-winio`). Cada comando remoto soporta cancelación por contexto enviando `SIGTERM` al cerrar o expirar.
+- **Capa Docker Desacoplada y Testable**: Separé el transporte SSH de las operaciones Docker en `internal/docker` mediante una interfaz mínima `Runner` (`Run` y `Stream`), habilitando pruebas unitarias deterministas de generación de comandos Compose, escape seguro de rutas y parsing JSON (`docker compose ps`, `docker stats`) sin requerir un VPS activo.
+- **Streaming No Bloqueante en Bubble Tea v2**: Diseñé la máquina de estados en `internal/tui` bajo arquitectura Elm para que comandos SSH largos, refrescos periódicos y flujos continuos de logs corran de forma asíncrona sin bloquear atajos, modales ni scroll.
+- **Migración de Configuración y Releases Multiplataforma**: Implementé `internal/config` con validación estricta de direcciones IPv4/IPv6, rutas de llaves y migración automática desde configuraciones heredadas. CI automatizado (`go test -v ./...`, `go vet ./...`) y publicación de binarios para Linux, macOS y Windows con GitHub Actions Releases, además de instalación directa con `go install github.com/Yisusocanto/gosh@latest`.
