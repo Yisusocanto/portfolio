@@ -4,7 +4,7 @@ import Separator from "@/components/ui/Separator.astro";
 import Button from "@/components/ui/Button.astro";
 import Chip from "@/components/ui/Chip.astro";
 import { Image, getImage } from "astro:assets";
-import { ArrowRight } from "@lucide/astro";
+import { ArrowRight, Download } from "@lucide/astro";
 import MiPhoto from "@/assets/mi-foto.jpg";
 import { profile } from "@/data/profile";
 import { getWork } from "@/lib/projects";
@@ -16,6 +16,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const cvHref = profile.resume[lang];
 
 const [workList, portraitOpt] = await Promise.all([
 	getWork(lang),
@@ -42,10 +43,6 @@ const jsonLd = {
 		image: portraitUrl,
 		email: `mailto:${profile.email}`,
 		sameAs: [profile.socials.github, profile.socials.linkedin],
-		worksFor: {
-			"@type": "Organization",
-			name: profile.currentCompany,
-		},
 	},
 };
 ---
@@ -188,10 +185,20 @@ const jsonLd = {
 			<h2 class="text-3xl sm:text-4xl font-neuehaasdisplay uppercase tracking-tight text-primary">
 				{t("about.ctaTitle")}
 			</h2>
-			<Button href={localizePath("/contact", lang)} variant="primary" class="px-8 py-4 shrink-0">
-				{t("about.ctaBtn")}
-				<ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-			</Button>
+			<div class="flex flex-wrap items-center gap-3 shrink-0">
+				{
+					cvHref && (
+						<Button href={cvHref} target="_blank" variant="outline" class="px-6 py-4">
+							{t("hero.ctaCv")}
+							<Download class="w-4 h-4" />
+						</Button>
+					)
+				}
+				<Button href={localizePath("/contact", lang)} variant="primary" class="px-8 py-4">
+					{t("about.ctaBtn")}
+					<ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+				</Button>
+			</div>
 		</section>
 	</div>
 </Layout>

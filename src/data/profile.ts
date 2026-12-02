@@ -14,9 +14,8 @@ export const profile = {
 		instagram: "https://www.instagram.com/yisus_daniel1984",
 	},
 	resume: {
-		en: undefined as string | undefined,
-		es: undefined as string | undefined,
+		en: "/jesus-cv.pdf" as string | undefined,
+		es: "/jesus-cv.pdf" as string | undefined,
 	},
 	formspree: "https://formspree.io/f/xwvzdeyr",
-	currentCompany: "Todo Technology",
 } as const;

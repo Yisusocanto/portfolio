@@ -11,7 +11,7 @@ import Contact from "@/components/Contact.astro";
 import { getImage } from "astro:assets";
 import MiImagen from "@/assets/mi-foto.jpg";
 import { profile } from "@/data/profile";
-import { getAllOrdered, getWork } from "@/lib/projects";
+import { getAllOrdered } from "@/lib/projects";
 import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
 
 interface Props {
@@ -21,9 +21,8 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const [allOrdered, workList, portraitOpt] = await Promise.all([
+const [allOrdered, portraitOpt] = await Promise.all([
 	getAllOrdered(lang),
-	getWork(lang),
 	getImage({ src: MiImagen, width: 600, format: "jpg" }),
 ]);
 
@@ -31,7 +30,6 @@ const siteOrigin = (Astro.site ?? new URL("https://jesusocanto.me")).origin;
 const pageUrl = `${siteOrigin}${localizePath("/", lang)}`;
 const personId = `${siteOrigin}/#person`;
 const portraitUrl = new URL(portraitOpt.src, siteOrigin).href;
-const currentWorkPeriod = workList[0]?.entry.data.year;
 
 const jsonLd = [
 	{
@@ -57,10 +55,6 @@ const jsonLd = [
 			"PostgreSQL",
 			"Docker",
 		],
-		worksFor: {
-			"@type": "Organization",
-			name: profile.currentCompany,
-		},
 	},
 	{
 		"@context": "https://schema.org",
@@ -86,7 +80,6 @@ const jsonLd = [
 		<Glance
 			lang={lang}
 			caseStudiesCount={allOrdered.length}
-			currentRolePeriod={currentWorkPeriod}
 		/>
 		<Experience lang={lang} />
 		<Projects lang={lang} />

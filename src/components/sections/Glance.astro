@@ -5,17 +5,16 @@ import { useTranslations, type Lang } from "@/i18n/utils";
 interface Props {
 	lang: Lang;
 	caseStudiesCount: number;
-	currentRolePeriod?: string;
 }
 
-const { lang, caseStudiesCount, currentRolePeriod } = Astro.props;
+const { lang, caseStudiesCount } = Astro.props;
 const t = useTranslations(lang);
 
 const cells = [
 	{
-		label: t("glance.currentRole"),
-		value: t("glance.currentRoleValue"),
-		sub: currentRolePeriod || t("glance.since"),
+		label: t("glance.availability"),
+		value: t("glance.availabilityValue"),
+		sub: t("glance.availabilitySub"),
 	},
 	{
 		label: t("glance.focus"),
@@ -30,7 +29,7 @@ const cells = [
 	{
 		label: t("glance.basedIn"),
 		value: `${profile.location[lang]} (${profile.utcLabel})`,
-		sub: t("hero.status"),
+		sub: t("glance.basedInSub"),
 	},
 	{
 		label: t("glance.caseStudies"),
