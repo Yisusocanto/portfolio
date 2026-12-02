@@ -1,0 +1,19 @@
+---
+import ProjectDetailPage from "@/views/ProjectDetailPage.astro";
+import { getAllOrdered } from "@/lib/projects";
+
+export async function getStaticPaths() {
+	const ordered = await getAllOrdered("es");
+	return ordered.map((project, idx) => ({
+		params: { slug: project.slug },
+		props: {
+			project,
+			next: ordered[(idx + 1) % ordered.length],
+		},
+	}));
+}
+
+const { project, next } = Astro.props;
+---
+
+<ProjectDetailPage lang="es" project={project} next={next} />

@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import MiImagen from "@/assets/mi-foto.jpg";
+import SectionHeader from "@/components/ui/SectionHeader.astro";
+import Button from "@/components/ui/Button.astro";
+import { ArrowRight } from "@lucide/astro";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="container-page">
+	<SectionHeader
+		index="04"
+		eyebrow={t("section.about.eyebrow")}
+		titlePre={t("section.about.titlePre")}
+		titleAccent={t("section.about.titleAccent")}
+	/>
+
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+		<figure class="lg:col-span-5 max-w-md w-full mx-auto lg:mx-0" data-reveal>
+			<div class="relative group">
+				<div
+					class="absolute inset-0 border border-primary/25 translate-x-3 translate-y-3 pointer-events-none transition-transform duration-500 group-hover:translate-x-2 group-hover:translate-y-2"
+					aria-hidden="true"
+				>
+				</div>
+				<div class="relative overflow-hidden border border-primary/25 bg-surface aspect-4/5">
+					<Image
+						src={MiImagen}
+						alt="Jesús Ocanto"
+						width={600}
+						class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+					/>
+				</div>
+			</div>
+			<figcaption class="mt-4 text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60">
+				{t("section.about.caption")}
+			</figcaption>
+		</figure>
+
+		<div class="lg:col-span-7 flex flex-col gap-6" data-reveal style="--reveal-delay: 120;">
+			<p class="text-xl sm:text-2xl font-light leading-relaxed text-primary">
+				{t("section.about.p1")}
+			</p>
+			<p class="text-base sm:text-lg font-light leading-relaxed text-secondary/85">
+				{t("section.about.p2")}
+			</p>
+			<div class="pt-4">
+				<Button href={localizePath("/about-me", lang)} variant="outline">
+					{t("section.about.cta")}
+					<ArrowRight class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+				</Button>
+			</div>
+		</div>
+	</div>
+</section>

@@ -4,9 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* ── Semantic Colors ──
-     These adapt automatically to light/dark mode via CSS variables.
-     Use: bg-primary, text-primary, bg-surface, text-on-surface, etc. */
+  /* ── Semantic Colors ── */
   --color-primary: var(--semantic-primary);
   --color-secondary: var(--semantic-secondary);
   --color-surface: var(--semantic-bg-alt);
@@ -17,7 +15,7 @@
   --color-accent: var(--semantic-accent);
   --color-alert: var(--semantic-alert);
 
-  /* ── Fixed Palette (raw values, don't change with theme) ── */
+  /* ── Fixed Palette ── */
   --color-brand: #472425;
   --color-cream: #fdfaf3;
   --color-dark: #121212;
@@ -28,6 +26,8 @@
     BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-neuehaasdisplay: "Instrument Sans", "NeueHaasDisplay", ui-sans-serif, system-ui,
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-arial: "Arial", ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
@@ -41,22 +41,9 @@
   --text-display: clamp(3.25rem, 7.5vw, 6rem);
   --leading-display: 0.92;
   --tracking-display: -0.035em;
-
-  /* ── NO custom --spacing-* variables ──
-     Tailwind v4 uses a dynamic scale: n × var(--spacing, 0.25rem)
-     So mb-20 = 5rem = 80px, gap-10 = 2.5rem = 40px, etc.
-     Defining --spacing-N overrides this and breaks the scale. */
 }
 
-/* ============================================================
-   SEMANTIC COLOR VALUES — Light & Dark Modes
-   These CSS custom properties feed the @theme colors above
-   so Tailwind utilities (bg-primary, bg-surface, etc.)
-   automatically adapt to the active theme.
-   ============================================================ */
-
 :root {
-  /* ── Font Weights ── */
   --font-weight-light: 300;
   --font-weight-regular: 400;
 
@@ -70,7 +57,7 @@
   --semantic-text-secondary: #121212;
   --semantic-text-inverse: #ffffff;
   --semantic-border: #472425;
-  --semantic-border-subtle: #472425;
+  --semantic-border-subtle: rgba(71, 36, 37, 0.16);
   --semantic-on-primary: #ffffff;
   --semantic-accent: #472425;
   --semantic-alert: #e73737;
@@ -78,45 +65,52 @@
   color-scheme: light dark;
 }
 
-/* ── Dark Mode — via class toggle ── */
 .dark {
   --semantic-primary: #fdfaf3;
-  --semantic-secondary: rgba(255, 255, 255, 0.7);
+  --semantic-secondary: rgba(255, 255, 255, 0.78);
   --semantic-bg: #121212;
-  --semantic-bg-alt: #1a1a1a;
+  --semantic-bg-alt: #181818;
   --semantic-bg-inverse: #fdfaf3;
   --semantic-text: #fdfaf3;
-  --semantic-text-secondary: rgba(255, 255, 255, 0.7);
+  --semantic-text-secondary: rgba(255, 255, 255, 0.78);
   --semantic-text-inverse: #472425;
-  --semantic-border: rgba(255, 255, 255, 0.7);
-  --semantic-border-subtle: rgba(255, 255, 255, 0.3);
+  --semantic-border: rgba(253, 250, 243, 0.7);
+  --semantic-border-subtle: rgba(253, 250, 243, 0.16);
   --semantic-on-primary: #472425;
   --semantic-accent: #fdfaf3;
   --semantic-alert: #e73737;
 }
 
-/* ── Dark Mode — via OS preference ── */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --semantic-primary: #fdfaf3;
-    --semantic-secondary: rgba(255, 255, 255, 0.7);
+    --semantic-secondary: rgba(255, 255, 255, 0.78);
     --semantic-bg: #121212;
-    --semantic-bg-alt: #1a1a1a;
+    --semantic-bg-alt: #181818;
     --semantic-bg-inverse: #fdfaf3;
     --semantic-text: #fdfaf3;
-    --semantic-text-secondary: rgba(255, 255, 255, 0.7);
+    --semantic-text-secondary: rgba(255, 255, 255, 0.78);
     --semantic-text-inverse: #472425;
-    --semantic-border: rgba(255, 255, 255, 0.7);
-    --semantic-border-subtle: rgba(255, 255, 255, 0.3);
+    --semantic-border: rgba(253, 250, 243, 0.7);
+    --semantic-border-subtle: rgba(253, 250, 243, 0.16);
     --semantic-on-primary: #472425;
     --semantic-accent: #fdfaf3;
     --semantic-alert: #e73737;
   }
 }
 
-/* ============================================================
-   BASE STYLES — inside @layer base so Tailwind utilities win
-   ============================================================ */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
+  }
+}
 
 @layer base {
   *,
@@ -132,21 +126,37 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     font-family: var(--font-sfuidisplay);
     font-weight: var(--font-weight-regular);
     font-size: 15px;
-    line-height: 1.4;
+    line-height: 1.5;
     color: var(--semantic-text);
     background-color: var(--semantic-bg);
+    overflow-x: clip;
     transition:
-      color 0.3s ease,
-      background-color 0.3s ease;
+      color 0.25s ease,
+      background-color 0.25s ease;
   }
 
-  /* ── Headings ── */
+  /* Subtle editorial grain overlay above content, below header/popover */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 35;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .dark body::after {
+    opacity: 0.05;
+  }
+
   h1,
   h2,
   h3,
@@ -156,27 +166,25 @@
     font-family: var(--font-neuehaasdisplay);
     font-weight: var(--font-weight-regular);
     color: var(--semantic-text);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1;
   }
 
-  /* ── Links ── */
-
-  a:hover {
-    opacity: 0.75;
+  :focus-visible {
+    outline: 2px solid var(--semantic-primary);
+    outline-offset: 3px;
   }
 
-  /* ── Inputs ── */
   input,
   textarea {
     font-family: var(--font-sfuidisplay);
-    font-size: 12px;
+    font-size: 15px;
     color: var(--semantic-text);
     background: transparent;
     border: none;
-    border-bottom: 1px solid var(--semantic-border);
+    border-bottom: 1px solid var(--semantic-border-subtle);
     border-radius: 0px;
-    padding: 3px 75px 5px 0;
+    padding: 0.6rem 0;
     outline: none;
     transition:
       border-color 0.2s ease,
@@ -186,15 +194,21 @@
   input::placeholder,
   textarea::placeholder {
     color: var(--semantic-text-secondary);
-    opacity: 0.7;
+    opacity: 0.55;
   }
 
   input:focus,
   textarea:focus {
-    border-bottom-color: var(--semantic-accent);
+    border-bottom-color: var(--semantic-primary);
+    outline: none;
   }
 
-  /* ── Images ── */
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-bottom-color: var(--semantic-alert);
+  }
+
   img,
   picture,
   video,
@@ -204,7 +218,6 @@
     max-width: 100%;
   }
 
-  /* ── Selection ── */
   ::selection {
     background-color: #472425;
     color: #fdfaf3;
@@ -214,14 +227,121 @@
     background-color: #fdfaf3;
     color: #472425;
   }
-
-  
 }
 
-/* ============================================================
-   TYPOGRAPHY HELPERS — as utilities for responsiveness
-   ============================================================ */
+/* ── Scroll Progress Bar ── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--semantic-alert);
+  transform-origin: left;
+  transform: scaleX(0);
+  z-index: 60;
+  pointer-events: none;
+}
 
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress-fill linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes scroll-progress-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Hero Line Reveal ── */
+.hero-line {
+  display: block;
+  overflow: hidden;
+}
+
+.hero-line > span {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 120ms + 80ms);
+}
+
+@keyframes hero-rise {
+  to {
+    transform: none;
+  }
+}
+
+/* ── Scroll Reveal System ── */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.1, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1);
+  transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Marquee ── */
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ── Cross-Document View Transitions ── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-line > span {
+    transform: none !important;
+    animation: none !important;
+  }
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .marquee-track {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+
+/* ── Typography Utilities ── */
 @layer utilities {
   .text-display {
     font-family: var(--font-neuehaasdisplay);
@@ -246,15 +366,102 @@
     letter-spacing: var(--tracking-heading);
     font-weight: var(--font-weight-regular);
   }
+}
 
-  .button-link {
-    padding: 8px;
-    background-color: var(--color-accent);
-    color: var(--color-on-primary);
-    text-decoration: none;
-  }
-
-  .button:hover {
-    opacity: 10;
-  }
+/* ── Case Study Markdown Body ── */
+.project-content {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--semantic-text);
+}
+.project-content p {
+  margin-bottom: 1.75rem;
+  color: var(--semantic-text-secondary);
+}
+.project-content strong {
+  font-weight: 600;
+  color: var(--semantic-primary);
+}
+.project-content a {
+  color: var(--semantic-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-style: dotted;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+.project-content a:hover {
+  opacity: 0.7;
+}
+.project-content code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--semantic-border-subtle);
+  background-color: color-mix(in srgb, var(--semantic-primary) 5%, transparent);
+  color: var(--semantic-primary);
+}
+.project-content h1 {
+  display: none;
+}
+.project-content h2 {
+  font-family: var(--font-neuehaasdisplay);
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--semantic-primary);
+  margin-top: 3.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scroll-margin-top: 6rem;
+}
+.project-content h2::after {
+  content: "";
+  display: block;
+  height: 1px;
+  width: 100%;
+  background-color: var(--semantic-border-subtle);
+}
+.project-content h3 {
+  font-family: var(--font-neuehaasdisplay);
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--semantic-primary);
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+}
+.project-content ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.project-content ul li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--semantic-text-secondary);
+}
+.project-content ul li strong {
+  font-weight: 600;
+  color: var(--semantic-primary);
+}
+.project-content ul li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--semantic-alert);
+  opacity: 0.85;
+}
+.project-content img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--semantic-border-subtle);
+  margin-top: 2rem;
+  margin-bottom: 2rem;
 }

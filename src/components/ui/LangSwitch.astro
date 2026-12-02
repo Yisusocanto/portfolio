@@ -1,0 +1,49 @@
+---
+import { getAlternatePaths, stripTrailingSlash, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentPath = stripTrailingSlash(Astro.url.pathname);
+const alts = getAlternatePaths(currentPath);
+---
+
+<div
+	class="inline-flex items-center border border-primary/20 bg-surface/60"
+	role="group"
+	aria-label={t("a11y.switchLang")}
+>
+	<a
+		href={alts.en}
+		hreflang="en"
+		lang="en"
+		data-set-lang="en"
+		aria-current={lang === "en" ? "page" : undefined}
+		class:list={[
+			"px-2.5 py-1 text-[11px] font-mono uppercase tracking-widest transition-colors",
+			lang === "en"
+				? "bg-primary text-on-primary font-semibold"
+				: "text-primary/70 hover:text-primary hover:bg-primary/5",
+		]}
+	>
+		EN
+	</a>
+	<a
+		href={alts.es}
+		hreflang="es"
+		lang="es"
+		data-set-lang="es"
+		aria-current={lang === "es" ? "page" : undefined}
+		class:list={[
+			"px-2.5 py-1 text-[11px] font-mono uppercase tracking-widest transition-colors border-l border-primary/20",
+			lang === "es"
+				? "bg-primary text-on-primary font-semibold"
+				: "text-primary/70 hover:text-primary hover:bg-primary/5",
+		]}
+	>
+		ES
+	</a>
+</div>

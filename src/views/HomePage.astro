@@ -1,0 +1,97 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/sections/Hero.astro";
+import Marquee from "@/components/sections/Marquee.astro";
+import Glance from "@/components/sections/Glance.astro";
+import Experience from "@/components/sections/Experience.astro";
+import Projects from "@/components/sections/Projects.astro";
+import Skills from "@/components/sections/Skills.astro";
+import About from "@/components/sections/About.astro";
+import Contact from "@/components/Contact.astro";
+import { getImage } from "astro:assets";
+import MiImagen from "@/assets/mi-foto.jpg";
+import { profile } from "@/data/profile";
+import { getAllOrdered, getWork } from "@/lib/projects";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [allOrdered, workList, portraitOpt] = await Promise.all([
+	getAllOrdered(lang),
+	getWork(lang),
+	getImage({ src: MiImagen, width: 600, format: "jpg" }),
+]);
+
+const siteOrigin = (Astro.site ?? new URL("https://jesusocanto.me")).origin;
+const pageUrl = `${siteOrigin}${localizePath("/", lang)}`;
+const personId = `${siteOrigin}/#person`;
+const portraitUrl = new URL(portraitOpt.src, siteOrigin).href;
+const currentWorkPeriod = workList[0]?.entry.data.year;
+
+const jsonLd = [
+	{
+		"@context": "https://schema.org",
+		"@type": "Person",
+		"@id": personId,
+		name: profile.name,
+		alternateName: profile.altName,
+		jobTitle: lang === "es" ? "Desarrollador Full-Stack" : "Full-Stack Developer",
+		description: t("meta.home.description"),
+		url: pageUrl,
+		image: portraitUrl,
+		email: `mailto:${profile.email}`,
+		sameAs: [profile.socials.github, profile.socials.linkedin],
+		knowsAbout: [
+			"TypeScript",
+			"Python",
+			"Go",
+			"FastAPI",
+			"Next.js",
+			"React",
+			"React Native",
+			"PostgreSQL",
+			"Docker",
+		],
+		worksFor: {
+			"@type": "Organization",
+			name: profile.currentCompany,
+		},
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "WebSite",
+		"@id": `${siteOrigin}/#website`,
+		name: `${profile.name} — Portfolio`,
+		url: siteOrigin,
+		inLanguage: ["en", "es"],
+		publisher: { "@id": personId },
+	},
+];
+---
+
+<Layout
+	lang={lang}
+	title={t("meta.home.title")}
+	description={t("meta.home.description")}
+	jsonLd={jsonLd}
+>
+	<div class="flex flex-col gap-20 sm:gap-28">
+		<Hero lang={lang} />
+		<Marquee />
+		<Glance
+			lang={lang}
+			caseStudiesCount={allOrdered.length}
+			currentRolePeriod={currentWorkPeriod}
+		/>
+		<Experience lang={lang} />
+		<Projects lang={lang} />
+		<Skills lang={lang} />
+		<About lang={lang} />
+		<Contact lang={lang} />
+	</div>
+</Layout>

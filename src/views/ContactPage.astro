@@ -1,0 +1,22 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Contact from "@/components/Contact.astro";
+import { useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Layout
+	lang={lang}
+	title={t("meta.contact.title")}
+	description={t("meta.contact.description")}
+>
+	<div class="pt-8 sm:pt-12 pb-12">
+		<Contact lang={lang} isPage={true} />
+	</div>
+</Layout>

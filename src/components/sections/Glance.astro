@@ -1,0 +1,72 @@
+---
+import { profile } from "@/data/profile";
+import { useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+	caseStudiesCount: number;
+	currentRolePeriod?: string;
+}
+
+const { lang, caseStudiesCount, currentRolePeriod } = Astro.props;
+const t = useTranslations(lang);
+
+const cells = [
+	{
+		label: t("glance.currentRole"),
+		value: t("glance.currentRoleValue"),
+		sub: currentRolePeriod || t("glance.since"),
+	},
+	{
+		label: t("glance.focus"),
+		value: t("glance.focusValue"),
+		sub: "ERP / MES · REST APIs · CLI",
+	},
+	{
+		label: t("glance.stack"),
+		value: t("glance.stackValue"),
+		sub: "Docker · Redis · Tailwind CSS",
+	},
+	{
+		label: t("glance.basedIn"),
+		value: `${profile.location[lang]} (${profile.utcLabel})`,
+		sub: t("hero.status"),
+	},
+	{
+		label: t("glance.caseStudies"),
+		value: t("glance.caseStudiesValue").replace("{count}", String(caseStudiesCount)),
+		sub: "EN / ES",
+	},
+];
+---
+
+<section class="container-page" aria-label={t("glance.eyebrow")}>
+	<div class="mb-4 flex items-center justify-between" data-reveal>
+		<span class="text-[11px] font-mono uppercase tracking-[0.25em] text-primary/65">
+			{t("glance.eyebrow")}
+		</span>
+	</div>
+	<div
+		class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-l border-primary/20 bg-surface"
+	>
+		{
+			cells.map((cell, i) => (
+				<div
+					class="border-r border-b border-primary/20 p-5 flex flex-col justify-between gap-4"
+					data-reveal
+					style={`--reveal-delay: ${i * 70};`}
+				>
+					<span class="text-[10px] font-mono uppercase tracking-[0.2em] text-primary/60">
+						{cell.label}
+					</span>
+					<div class="flex flex-col gap-1">
+						<p class="text-sm sm:text-base font-medium text-primary leading-snug">
+							{cell.value}
+						</p>
+						<span class="text-[11px] font-mono text-secondary/60">{cell.sub}</span>
+					</div>
+				</div>
+			))
+		}
+	</div>
+</section>

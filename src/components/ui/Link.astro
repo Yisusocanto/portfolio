@@ -7,14 +7,18 @@ interface Props {
 }
 
 const { href, target = "_self", class: className = "", variant = "default" } = Astro.props;
+const rel = target === "_blank" ? "noopener noreferrer" : undefined;
 ---
 
 <a
 	href={href}
 	target={target}
+	rel={rel}
 	class:list={[
+		"transition-opacity duration-200 hover:opacity-70",
 		{
-			"uppercase font-semibold underline underline-offset-4 decoration-dotted": variant === "default",
+			"uppercase font-semibold underline underline-offset-4 decoration-dotted":
+				variant === "default",
 		},
 		className,
 	]}

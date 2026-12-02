@@ -1,45 +1,127 @@
 ---
 import Button from "@/components/ui/Button.astro";
+import { Icon } from "astro-icon/components";
+import { ArrowDown, ArrowRight, Download, Mail, MapPin } from "@lucide/astro";
+import { profile } from "@/data/profile";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const cvHref = profile.resume[lang];
 ---
 
-<section class="w-full pt-4 sm:pt-8 md:pt-10 pb-6 flex flex-col gap-6 select-none">
-	<div class="flex items-center gap-3">
+<section
+	class="container-page pt-6 sm:pt-10 pb-12 sm:pb-16 min-h-[calc(100svh-5rem)] flex flex-col justify-between gap-10 select-none"
+>
+	<!-- Top Meta Bar: Availability & Location/Clock -->
+	<div class="flex flex-wrap items-center justify-between gap-4 border-b border-primary/15 pb-4">
 		<span
-			class="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono tracking-widest uppercase border border-primary/20 bg-primary/5 text-primary">
-			<span class="w-1.5 h-1.5 bg-emerald-500 animate-pulse"></span>
-			Available for projects
+			class="inline-flex items-center gap-2.5 px-3 py-1.5 text-[11px] font-mono tracking-[0.18em] uppercase border border-primary/20 bg-primary/[0.04] text-primary"
+		>
+			<span class="w-2 h-2 bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+			{t("hero.status")}
 		</span>
+
+		<div class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-primary/75">
+			<MapPin class="w-3.5 h-3.5 shrink-0 text-alert" aria-hidden="true" />
+			<span>{profile.location[lang]}</span>
+			<span class="text-primary/35" aria-hidden="true">/</span>
+			<time
+				data-clock
+				data-tz={profile.timezone}
+				data-locale={lang}
+				class="tabular-nums inline-block min-w-[3.2ch] text-primary"
+			>
+				--:--
+			</time>
+			<span class="text-primary/60">{profile.utcLabel}</span>
+		</div>
 	</div>
 
-	<div class="flex flex-col gap-1">
+	<!-- Monumental Editorial Display Typography -->
+	<div class="flex flex-col gap-3 my-auto py-4">
 		<h1
-			class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[88px] font-normal leading-[0.92] tracking-tighter uppercase font-neuehaasdisplay text-primary">
-			JESÚS <br class="hidden sm:inline" /> OCANTO
+			class="font-neuehaasdisplay uppercase font-normal text-primary leading-[0.85] tracking-[-0.045em]"
+			style="font-size: clamp(3.35rem, 13.8vw, 11.25rem);"
+		>
+			<span class="hero-line">
+				<span style="--d: 0;">JESÚS</span>
+			</span>
+			<span class="hero-line md:pl-[12%]">
+				<span style="--d: 1;">OCANTO</span>
+			</span>
 		</h1>
-		<h2
-			class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal opacity-80 uppercase tracking-tight font-neuehaasdisplay text-primary mt-2">
-			FULL-STACK DEVELOPER
-		</h2>
+
+		<div class="hero-line mt-2 sm:mt-4">
+			<p
+				style="--d: 2;"
+				class="text-2xl sm:text-4xl md:text-5xl font-neuehaasdisplay uppercase tracking-tight text-primary/85"
+			>
+				{t("hero.rolePre")}{" "}
+				<span class="font-serif italic normal-case tracking-normal text-primary">
+					{t("hero.roleAccent")}
+				</span>
+			</p>
+		</div>
 	</div>
 
-	<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2 border-t border-primary/10">
-		<p
-			class="max-w-xl text-base sm:text-lg text-secondary/85 font-light leading-relaxed font-sfuidisplay">
-			Crafting high-performance web applications, resilient backend architectures, and fluid mobile products with modern frameworks and mathematical precision.
+	<!-- Bottom Action & Lead Grid -->
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-6 border-t border-primary/15">
+		<p class="lg:col-span-7 text-base sm:text-lg text-secondary/85 font-light leading-relaxed max-w-2xl">
+			{t("hero.lead")}
 		</p>
-		<div class="flex items-center gap-3 shrink-0">
-			<Button
-				href="#experience"
-				variant="primary"
-				class="px-5 py-3">
-				View Work ↓
-			</Button>
-			<Button
-				href="/contact"
-				variant="outline"
-				class="px-5 py-3">
-				Contact Me →
-			</Button>
+
+		<div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center lg:items-end xl:items-center justify-between lg:justify-end gap-4">
+			<div class="flex flex-wrap items-center gap-3">
+				<Button href="#work" variant="primary">
+					{t("hero.ctaWork")}
+					<ArrowDown class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
+				</Button>
+				<Button href={localizePath("/contact", lang)} variant="outline">
+					{t("hero.ctaContact")}
+					<ArrowRight class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+				</Button>
+				{
+					cvHref && (
+						<Button href={cvHref} target="_blank" variant="outline">
+							{t("hero.ctaCv")}
+							<Download class="w-3.5 h-3.5" />
+						</Button>
+					)
+				}
+			</div>
+
+			<div class="flex items-center gap-2 shrink-0">
+				<a
+					href={profile.socials.github}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="GitHub"
+					class="w-10 h-10 border border-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors"
+				>
+					<Icon name="simple-icons:github" class="w-4 h-4" />
+				</a>
+				<a
+					href={profile.socials.linkedin}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="LinkedIn"
+					class="w-10 h-10 border border-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors"
+				>
+					<Icon name="simple-icons:linkedin" class="w-4 h-4" />
+				</a>
+				<a
+					href={`mailto:${profile.email}`}
+					aria-label="Email"
+					class="w-10 h-10 border border-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-colors"
+				>
+					<Mail class="w-4 h-4" />
+				</a>
+			</div>
 		</div>
 	</div>
 </section>

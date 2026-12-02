@@ -3,9 +3,10 @@ import { Icon } from "astro-icon/components";
 
 interface Props {
 	icon?: string;
+	class?: string;
 }
 
-const { icon } = Astro.props;
+const { icon, class: className = "" } = Astro.props;
 
 const availableIcons = new Set([
 	"astro",
@@ -29,13 +30,16 @@ const availableIcons = new Set([
 	"typescript",
 ]);
 
-const normalizedIcon = icon ? icon.toLowerCase() : "";
+const normalizedIcon = icon ? icon.replace(/[\s.]+/g, "").toLowerCase() : "";
 const hasIcon = normalizedIcon && availableIcons.has(normalizedIcon);
 ---
 
 <span
-	class="flex min-w-fit max-w-fit items-center gap-2 sm:gap-3 border border-primary/15 bg-primary/5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold uppercase tracking-wider text-primary transition-all duration-300 hover:bg-primary hover:text-on-primary"
+	class:list={[
+		"inline-flex min-w-fit max-w-fit items-center gap-2 border border-primary/15 bg-primary/[0.03] px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-primary select-none",
+		className,
+	]}
 >
-	{hasIcon && <Icon name={normalizedIcon} class="h-4 w-4 shrink-0" />}
+	{hasIcon && <Icon name={normalizedIcon} class="h-3.5 w-3.5 shrink-0" />}
 	<slot />
 </span>

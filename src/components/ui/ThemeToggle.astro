@@ -1,45 +1,21 @@
 ---
 import { Moon, Sun } from "@lucide/astro";
+import { useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
 ---
 
 <button
-	id="theme-toggle"
 	type="button"
-	aria-label="Toggle color theme"
-	class="w-9 h-9 p-0 flex items-center justify-center shrink-0 border border-transparent text-primary hover:bg-primary/10 transition-colors cursor-pointer select-none">
+	data-theme-toggle
+	aria-label={t("a11y.toggleTheme")}
+	class="w-9 h-9 p-0 flex items-center justify-center shrink-0 border border-primary/20 text-primary hover:bg-primary/10 transition-colors cursor-pointer select-none"
+>
 	<Moon class="w-4 h-4 shrink-0 dark:hidden block" />
 	<Sun class="w-4 h-4 shrink-0 hidden dark:block" />
 </button>
-
-<script>
-	const button = document.getElementById("theme-toggle");
-	const html = document.documentElement;
-
-	button?.addEventListener("click", () => {
-		const isDark = html.classList.contains("dark");
-
-		if (isDark) {
-			html.classList.remove("dark");
-			html.classList.add("light");
-			localStorage.theme = "light";
-		} else {
-			html.classList.remove("light");
-			html.classList.add("dark");
-			localStorage.theme = "dark";
-		}
-	});
-
-	if (localStorage.theme === "dark") {
-		html.classList.remove("light");
-		html.classList.add("dark");
-	} else if (localStorage.theme === "light") {
-		html.classList.remove("dark");
-		html.classList.add("light");
-	} else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-		html.classList.remove("light");
-		html.classList.add("dark");
-	} else {
-		html.classList.remove("dark");
-		html.classList.add("light");
-	}
-</script>

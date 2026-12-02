@@ -2,77 +2,240 @@
 import Chip from "@/components/ui/Chip.astro";
 import Button from "@/components/ui/Button.astro";
 import { Image } from "astro:assets";
+import { ArrowUpRight } from "@lucide/astro";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+import type { ProjectItem } from "@/lib/projects";
 
 interface Props {
-	slug: string;
-	title: string;
-	description: string;
-	techs: string[];
-	imageUrl: any;
-	type: string;
-	reverse?: boolean;
+	project: ProjectItem;
+	lang: Lang;
+	index: number;
+	variant?: "feature" | "grid" | "list";
+	isFlagship?: boolean;
 }
 
-const {
-	description,
-	imageUrl,
-	techs,
-	title,
-	slug,
-	type,
-	reverse = false,
-} = Astro.props;
+const { project, lang, index, variant = "grid", isFlagship = false } = Astro.props;
+const t = useTranslations(lang);
+const { data } = project.entry;
+const href = localizePath(`/projects/${project.slug}`, lang);
+const paddedIndex = (index + 1).toString().padStart(2, "0");
+const altText = t("card.screenshotAlt").replace("{title}", data.title);
+
+const visibleTechs = variant === "grid" ? data.techs.slice(0, 4) : data.techs;
+const extraCount = variant === "grid" ? Math.max(0, data.techs.length - 4) : 0;
 ---
 
-<div
-	class="grid grid-cols-1 md:grid-cols-12 gap-y-6 md:gap-y-0 items-center w-full relative group select-none">
-	<a
-		href={`/projects/${slug}`}
-		class:list={[
-			"aspect-16/10 sm:aspect-16/9 overflow-hidden border border-primary/20 bg-surface shadow-md z-0 transition-all duration-700 ease-out hover:border-primary/50 md:row-start-1 block relative",
-			reverse ? "md:col-start-5 md:col-end-13" : "md:col-start-1 md:col-end-9",
-		]}>
-		<Image
-			src={imageUrl}
-			alt={`Mockup de ${title}`}
-			class="w-full h-full object-cover filter brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
-		/>
-	</a>
+{
+	variant === "feature" && (
+		<article
+			class="border border-primary/20 bg-surface transition-colors duration-300 hover:border-primary/45 group"
+			data-reveal
+		>
+			<a href={href} class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+				<div class="lg:col-span-7 overflow-hidden border-b lg:border-b-0 lg:border-r border-primary/15 bg-surface aspect-16/10 lg:aspect-auto">
+					<Image
+						src={data.imageUrl}
+						alt={altText}
+						widths={[480, 800, 1200]}
+						sizes="(min-width: 1024px) 58vw, 100vw"
+						class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.02] transition-all duration-700 ease-out"
+					/>
+				</div>
 
-	<div
-		class:list={[
-			"bg-surface p-6 sm:p-8 md:p-10 border border-primary/20 shadow-xl z-10 w-full flex flex-col justify-center md:row-start-1 transition-all duration-500 text-secondary",
-			reverse
-				? "md:col-start-1 md:col-end-7 md:text-start"
-				: "md:col-start-7 md:col-end-13 text-start",
-		]}>
-		<div class="flex items-center gap-2 mb-3">
-			<span
-				class="text-[10px] tracking-[0.25em] font-semibold font-mono uppercase text-primary/70">
-				{type}
-			</span>
-		</div>
-		<h2
-			class="text-3xl sm:text-4xl md:text-5xl font-normal font-neuehaasdisplay mb-4 uppercase tracking-tighter leading-none text-primary">
-			<a href={`/projects/${slug}`} class="hover:opacity-70 transition-opacity">
-				{title}
+				<div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+					<div class="flex flex-col gap-4">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/65">
+								{paddedIndex} — {data.type}
+							</span>
+							<div class="flex items-center gap-2">
+								{isFlagship && (
+									<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-alert/50 text-alert bg-alert/5">
+										{t("card.flagship")}
+									</span>
+								)}
+								{data.isOpenSource && (
+									<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-primary/25 text-primary/80">
+										{t("card.openSource")}
+									</span>
+								)}
+							</div>
+						</div>
+
+						<h3 class="text-3xl sm:text-4xl lg:text-5xl font-neuehaasdisplay uppercase tracking-tighter text-primary leading-[0.98]">
+							<span class="bg-gradient-to-r from-current to-current bg-[length:0%_1.5px] group-hover:bg-[length:100%_1.5px] bg-no-repeat bg-left-bottom transition-[background-size] duration-300 pb-0.5">
+								{data.title}
+							</span>
+						</h3>
+
+						<p class="text-sm sm:text-base font-sfuidisplay font-light leading-relaxed text-secondary/85">
+							{data.description}
+						</p>
+
+						{data.highlights && data.highlights.length > 0 && (
+							<ul class="flex flex-col gap-1.5 pt-2 border-t border-primary/10 text-xs sm:text-sm text-secondary/80">
+								{data.highlights.slice(0, 3).map((item) => (
+									<li class="flex items-start gap-2">
+										<span class="text-alert shrink-0" aria-hidden="true">
+											—
+										</span>
+										<span>{item}</span>
+									</li>
+								))}
+							</ul>
+						)}
+					</div>
+
+					<div class="flex flex-col gap-5 pt-4 border-t border-primary/10">
+						<div class="flex flex-wrap gap-1.5">
+							{visibleTechs.map((tech) => (
+								<Chip icon={tech}>{tech}</Chip>
+							))}
+						</div>
+						<div class="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] text-primary font-semibold">
+							<span>{t("card.readCaseStudy")}</span>
+							<ArrowUpRight class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+						</div>
+					</div>
+				</div>
 			</a>
-		</h2>
-		<p
-			class="mb-6 text-sm sm:text-base font-sfuidisplay font-light leading-relaxed text-secondary/85">
-			{description}
-		</p>
-		<div class="flex gap-2 flex-wrap mb-6">
-			{
-				techs.map((tech) => (
-					<Chip icon={tech.replace(" ", "").toLowerCase()}>{tech}</Chip>
-				))
-			}
-		</div>
-		<div class="pt-2 border-t border-primary/10">
-			<Button href={`/projects/${slug}`} variant="primary">
-				Case Study & Breakdown →
-			</Button>
-		</div>
-	</div>
-</div>
+		</article>
+	)
+}
+
+{
+	variant === "grid" && (
+		<article
+			class="border border-primary/20 bg-surface transition-colors duration-300 hover:border-primary/45 group flex flex-col"
+			data-reveal
+			style={`--reveal-delay: ${(index % 3) * 90};`}
+		>
+			<a href={href} class="flex flex-col h-full">
+				<div class="overflow-hidden border-b border-primary/15 aspect-16/10 bg-surface">
+					<Image
+						src={data.imageUrl}
+						alt={altText}
+						widths={[480, 800]}
+						sizes="(min-width: 768px) 33vw, 100vw"
+						class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
+					/>
+				</div>
+
+				<div class="p-6 flex flex-col justify-between gap-5 flex-1">
+					<div class="flex flex-col gap-3">
+						<div class="flex items-center justify-between gap-2">
+							<span class="text-[10px] font-mono uppercase tracking-[0.2em] text-primary/65">
+								{paddedIndex} — {data.year}
+							</span>
+							{data.isOpenSource && (
+								<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-primary/20 text-primary/75">
+									{t("card.openSource")}
+								</span>
+							)}
+						</div>
+
+						<h3 class="text-2xl sm:text-3xl font-neuehaasdisplay uppercase tracking-tight text-primary leading-tight">
+							<span class="bg-gradient-to-r from-current to-current bg-[length:0%_1.5px] group-hover:bg-[length:100%_1.5px] bg-no-repeat bg-left-bottom transition-[background-size] duration-300 pb-0.5">
+								{data.title}
+							</span>
+						</h3>
+
+						<p class="text-sm font-sfuidisplay font-light leading-relaxed text-secondary/80 line-clamp-3">
+							{data.description}
+						</p>
+					</div>
+
+					<div class="flex flex-col gap-4 pt-4 border-t border-primary/10">
+						<div class="flex flex-wrap gap-1.5">
+							{visibleTechs.map((tech) => (
+								<Chip icon={tech}>{tech}</Chip>
+							))}
+							{extraCount > 0 && <Chip>+{extraCount}</Chip>}
+						</div>
+						<div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.18em] text-primary font-semibold">
+							<span>{t("card.viewDetails")}</span>
+							<ArrowUpRight class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+						</div>
+					</div>
+				</div>
+			</a>
+		</article>
+	)
+}
+
+{
+	variant === "list" && (
+		<article
+			class="border border-primary/20 bg-surface p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center group transition-colors duration-300 hover:border-primary/45"
+			data-reveal
+		>
+			<a
+				href={href}
+				class="lg:col-span-5 overflow-hidden border border-primary/15 aspect-16/10 bg-surface block"
+			>
+				<Image
+					src={data.imageUrl}
+					alt={altText}
+					widths={[480, 800, 1200]}
+					sizes="(min-width: 1024px) 40vw, 100vw"
+					class="w-full h-full object-cover brightness-95 group-hover:brightness-100 group-hover:scale-[1.03] transition-all duration-700 ease-out"
+				/>
+			</a>
+
+			<div class="lg:col-span-7 flex flex-col gap-4">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<span class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/65">
+						{paddedIndex} — {data.type}
+					</span>
+					<div class="flex items-center gap-2">
+						{data.isOpenSource && (
+							<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-primary/20 text-primary/75">
+								{t("card.openSource")}
+							</span>
+						)}
+						<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-primary/15 bg-primary/5 text-primary/80">
+							{data.year}
+						</span>
+					</div>
+				</div>
+
+				<h3 class="text-3xl sm:text-4xl font-neuehaasdisplay uppercase tracking-tight text-primary leading-none">
+					<a href={href} class="hover:opacity-75 transition-opacity">
+						{data.title}
+					</a>
+				</h3>
+
+				<p class="text-sm sm:text-base font-sfuidisplay font-light leading-relaxed text-secondary/85">
+					{data.description}
+				</p>
+
+				<div class="flex flex-wrap gap-1.5 pt-1">
+					{data.techs.map((tech) => (
+						<Chip icon={tech}>{tech}</Chip>
+					))}
+				</div>
+
+				<div class="flex flex-wrap items-center gap-3 pt-4 border-t border-primary/10">
+					<Button href={href} variant="primary">
+						{t("card.viewDetails")} →
+					</Button>
+					{data.github && (
+						<Button href={data.github} target="_blank" variant="outline">
+							{data.githubBackend ? t("card.frontendRepo") : t("card.github")} ↗
+						</Button>
+					)}
+					{data.githubBackend && (
+						<Button href={data.githubBackend} target="_blank" variant="outline">
+							{t("card.backendRepo")} ↗
+						</Button>
+					)}
+					{data.live && (
+						<Button href={data.live} target="_blank" variant="outline">
+							{t("card.liveDemo")} ↗
+						</Button>
+					)}
+				</div>
+			</div>
+		</article>
+	)
+}

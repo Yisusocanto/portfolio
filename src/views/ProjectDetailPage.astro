@@ -1,0 +1,369 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Separator from "@/components/ui/Separator.astro";
+import Link from "@/components/ui/Link.astro";
+import Button from "@/components/ui/Button.astro";
+import Chip from "@/components/ui/Chip.astro";
+import { Image, getImage } from "astro:assets";
+import { render } from "astro:content";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock } from "@lucide/astro";
+import { profile } from "@/data/profile";
+import type { ProjectItem } from "@/lib/projects";
+import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+	lang: Lang;
+	project: ProjectItem;
+	next: ProjectItem;
+}
+
+const { lang, project, next } = Astro.props;
+const t = useTranslations(lang);
+const { data } = project.entry;
+const { Content } = await render(project.entry);
+
+const siteOrigin = (Astro.site ?? new URL("https://jesusocanto.me")).origin;
+const pagePath = localizePath(`/projects/${project.slug}`, lang);
+const pageUrl = `${siteOrigin}${pagePath}`;
+const homeUrl = `${siteOrigin}${localizePath("/", lang)}`;
+const projectsUrl = `${siteOrigin}${localizePath("/projects", lang)}`;
+
+let coverOgPath = "/og-image.jpg";
+try {
+	const ogCover = await getImage({ src: data.imageUrl, width: 1200, format: "jpg" });
+	coverOgPath = ogCover.src;
+} catch {}
+const coverOgUrl = new URL(coverOgPath, siteOrigin).href;
+
+const roleLabel = data.role || t("detail.defaultRole");
+const plainYearMatch = /^\d{4}$/.test(data.year.trim());
+
+const creativeWork: Record<string, unknown> = {
+	"@context": "https://schema.org",
+	"@type": "CreativeWork",
+	name: data.title,
+	description: data.description,
+	image: coverOgUrl,
+	url: pageUrl,
+	inLanguage: lang,
+	keywords: data.techs.join(", "),
+	author: {
+		"@type": "Person",
+		"@id": `${siteOrigin}/#person`,
+		name: profile.name,
+	},
+};
+
+if (plainYearMatch) {
+	creativeWork.dateCreated = data.year.trim();
+}
+
+const breadcrumbList = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{
+			"@type": "ListItem",
+			position: 1,
+			name: t("nav.home"),
+			item: homeUrl,
+		},
+		{
+			"@type": "ListItem",
+			position: 2,
+			name: t("nav.projects"),
+			item: projectsUrl,
+		},
+		{
+			"@type": "ListItem",
+			position: 3,
+			name: data.title,
+			item: pageUrl,
+		},
+	],
+};
+
+const altText = t("card.screenshotAlt").replace("{title}", data.title);
+const projectsHref = localizePath("/projects", lang);
+const nextHref = localizePath(`/projects/${next.slug}`, lang);
+---
+
+<Layout
+	lang={lang}
+	title={`${data.title} | ${t("meta.project.titleSuffix")}`}
+	description={data.description}
+	image={coverOgUrl}
+	type="article"
+	jsonLd={[creativeWork, breadcrumbList]}
+>
+	<article class="container-page pt-8 sm:pt-12 pb-12 flex flex-col gap-12 sm:gap-16">
+		<!-- Breadcrumb -->
+		<nav aria-label={t("a11y.breadcrumb")} class="flex flex-wrap items-center justify-between gap-4">
+			<ol class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary/65">
+				<li>
+					<Link href={localizePath("/", lang)} variant="none" class="hover:text-primary">
+						{t("nav.home")}
+					</Link>
+				</li>
+				<li aria-hidden="true">/</li>
+				<li>
+					<Link href={projectsHref} variant="none" class="hover:text-primary">
+						{t("nav.projects")}
+					</Link>
+				</li>
+				<li aria-hidden="true">/</li>
+				<li aria-current="page" class="text-primary font-semibold truncate max-w-[180px] sm:max-w-xs">
+					{data.title}
+				</li>
+			</ol>
+
+			<Link
+				href={projectsHref}
+				variant="none"
+				class="text-xs font-mono uppercase tracking-widest text-primary inline-flex items-center gap-2"
+			>
+				<ArrowLeft class="w-3.5 h-3.5" />
+				{t("detail.backToProjects")}
+			</Link>
+		</nav>
+
+		<!-- Header -->
+		<header class="flex flex-col gap-8">
+			<div class="flex flex-col gap-4">
+				<div class="flex flex-wrap items-center gap-2.5">
+					<Chip>{data.type}</Chip>
+					{
+						data.isOpenSource && (
+							<span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-widest border border-primary/25 text-primary/80">
+								{t("card.openSource")}
+							</span>
+						)
+					}
+				</div>
+				<h1
+					class="text-4xl sm:text-6xl md:text-7xl lg:text-[92px] font-normal uppercase leading-[0.92] tracking-tighter text-primary font-neuehaasdisplay"
+				>
+					{data.title}
+				</h1>
+			</div>
+
+			<Separator />
+
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+				<div class="lg:col-span-7 flex flex-col gap-4">
+					<h2 class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 font-semibold">
+						{t("detail.overview")}
+					</h2>
+					<p class="text-lg sm:text-2xl font-light leading-relaxed text-secondary/90 font-sfuidisplay">
+						{data.description}
+					</p>
+				</div>
+
+				<div class="lg:col-span-5 flex flex-col justify-between gap-8 border-t lg:border-t-0 lg:border-l border-primary/15 pt-6 lg:pt-0 lg:pl-10">
+					<div class="flex flex-col gap-6">
+						<div class="flex flex-col gap-2.5">
+							<span class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 font-semibold">
+								{t("detail.technologies")}
+							</span>
+							<div class="flex flex-wrap gap-1.5">
+								{data.techs.map((tech) => <Chip icon={tech}>{tech}</Chip>)}
+							</div>
+						</div>
+
+						<div class="grid grid-cols-2 gap-4 pt-2 border-t border-primary/10">
+							<div class="flex flex-col gap-1">
+								<span class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 font-semibold">
+									{t("detail.role")}
+								</span>
+								<span class="text-sm font-medium text-primary">{roleLabel}</span>
+							</div>
+							<div class="flex flex-col gap-1">
+								<span class="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/60 font-semibold">
+									{t("detail.year")}
+								</span>
+								<span class="text-sm font-medium text-primary">{data.year}</span>
+							</div>
+						</div>
+					</div>
+
+					{
+						data.github || data.githubBackend || data.live ? (
+							<div class="flex flex-col gap-3">
+								<div class="flex flex-wrap gap-3">
+									{data.github && (
+										<Button href={data.github} target="_blank" class="flex-1" variant="primary">
+											{data.githubBackend ? t("card.frontendRepo") : t("card.github")}
+											<ArrowUpRight class="w-3.5 h-3.5" />
+										</Button>
+									)}
+									{data.githubBackend && (
+										<Button href={data.githubBackend} target="_blank" class="flex-1" variant="primary">
+											{t("card.backendRepo")}
+											<ArrowUpRight class="w-3.5 h-3.5" />
+										</Button>
+									)}
+									{data.live && !data.githubBackend && (
+										<Button href={data.live} target="_blank" class="flex-1" variant="outline">
+											{t("card.liveDemo")}
+											<ArrowUpRight class="w-3.5 h-3.5" />
+										</Button>
+									)}
+								</div>
+								{data.live && data.githubBackend && (
+									<Button href={data.live} target="_blank" class="w-full" variant="outline">
+										{t("detail.visitLive")}
+										<ArrowUpRight class="w-3.5 h-3.5" />
+									</Button>
+								)}
+							</div>
+						) : (
+							<div class="border border-primary/20 bg-primary/5 px-4 py-3 flex items-center justify-center gap-2">
+								<Lock class="w-3.5 h-3.5 text-primary/70 shrink-0" />
+								<span class="text-xs uppercase tracking-widest font-mono text-primary/75 font-semibold">
+									{t("card.privateSystem")}
+								</span>
+							</div>
+						)
+					}
+				</div>
+			</div>
+		</header>
+
+		<!-- Cover Image (eager + high priority LCP) -->
+		<div class="overflow-hidden border border-primary/20 bg-surface shadow-sm">
+			<Image
+				src={data.imageUrl}
+				alt={altText}
+				widths={[640, 1024, 1440]}
+				sizes="(min-width: 1200px) 1100px, 100vw"
+				loading="eager"
+				fetchpriority="high"
+				class="w-full object-cover aspect-16/10 md:aspect-16/9"
+			/>
+		</div>
+
+		<!-- Highlights Box -->
+		{
+			data.highlights && data.highlights.length > 0 && (
+				<section class="border border-primary/20 bg-surface p-6 sm:p-8" data-reveal>
+					<h2 class="text-xs font-mono uppercase tracking-[0.22em] text-primary/70 font-semibold mb-4">
+						{t("detail.highlights")}
+					</h2>
+					<ul class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						{data.highlights.map((item) => (
+							<li class="flex items-start gap-2.5 text-sm sm:text-base text-secondary/90">
+								<span class="text-alert font-mono shrink-0" aria-hidden="true">
+									—
+								</span>
+								<span>{item}</span>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		<!-- Sticky TOC + Case Study Content -->
+		<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 mt-2">
+			<aside class="hidden lg:block lg:col-span-3">
+				<nav class="sticky top-24 flex flex-col gap-4 border-l border-primary/15 pl-4" aria-label={t("detail.content")}>
+					<span class="text-[11px] font-mono uppercase tracking-[0.22em] text-primary/55 font-semibold">
+						{t("detail.content")}
+					</span>
+					<ul class="flex flex-col gap-3 text-xs font-mono uppercase tracking-wider" data-toc>
+						<li>
+							<a
+								href="#the-problem"
+								data-toc-link="the-problem"
+								class="text-secondary/60 hover:text-primary transition-colors block"
+							>
+								{t("detail.tocProblem")}
+							</a>
+						</li>
+						<li>
+							<a
+								href="#the-solution"
+								data-toc-link="the-solution"
+								class="text-secondary/60 hover:text-primary transition-colors block"
+							>
+								{t("detail.tocSolution")}
+							</a>
+						</li>
+						<li>
+							<a
+								href="#technical-challenges"
+								data-toc-link="technical-challenges"
+								class="text-secondary/60 hover:text-primary transition-colors block"
+							>
+								{t("detail.tocChallenges")}
+							</a>
+						</li>
+					</ul>
+				</nav>
+			</aside>
+
+			<div class="lg:col-span-9 project-content font-sfuidisplay">
+				<Content />
+			</div>
+		</section>
+
+		<Separator />
+
+		<!-- Next Project Link -->
+		<section class="pt-2" data-reveal>
+			<a
+				href={nextHref}
+				class="group border border-primary/20 bg-surface p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 hover:border-primary/50 transition-colors"
+			>
+				<div class="flex flex-col gap-2">
+					<span class="text-[11px] font-mono uppercase tracking-[0.22em] text-primary/60">
+						{t("detail.nextProject")}
+					</span>
+					<h2 class="text-3xl sm:text-5xl font-neuehaasdisplay uppercase tracking-tighter text-primary">
+						{next.entry.data.title}
+					</h2>
+					<span class="text-xs font-mono uppercase tracking-widest text-primary/65">
+						{next.entry.data.type}
+					</span>
+				</div>
+				<div class="w-12 h-12 border border-primary/25 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors shrink-0">
+					<ArrowRight class="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
+				</div>
+			</a>
+		</section>
+	</article>
+</Layout>
+
+<script>
+	const tocLinks = document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]");
+	const sectionIds = ["the-problem", "the-solution", "technical-challenges"];
+	const targets = sectionIds
+		.map((id) => document.getElementById(id))
+		.filter((el): el is HTMLElement => el !== null);
+
+	if (tocLinks.length > 0 && targets.length > 0 && "IntersectionObserver" in window) {
+		const setActive = (activeId: string) => {
+			for (const link of tocLinks) {
+				const isMatch = link.getAttribute("data-toc-link") === activeId;
+				link.classList.toggle("text-primary", isMatch);
+				link.classList.toggle("font-semibold", isMatch);
+				link.classList.toggle("text-secondary/60", !isMatch);
+			}
+		};
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						setActive(entry.target.id);
+					}
+				}
+			},
+			{ rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+		);
+
+		for (const el of targets) {
+			observer.observe(el);
+		}
+	}
+</script>

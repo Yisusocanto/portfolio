@@ -1,0 +1,40 @@
+import Separator from "./Separator.astro";
+
+interface Props {
+	index: string;
+	eyebrow: string;
+	titlePre: string;
+	titleAccent?: string;
+}
+
+const { index, eyebrow, titlePre, titleAccent } = Astro.props;
+---
+
+<div class="mb-10 sm:mb-14" data-reveal>
+	<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+		<div>
+			<span class="text-[11px] uppercase tracking-[0.25em] text-primary/65 font-mono mb-3 block">
+				{index} / {eyebrow}
+			</span>
+			<h2
+				class="text-4xl sm:text-6xl md:text-7xl font-normal uppercase tracking-tighter leading-[0.94] font-neuehaasdisplay text-primary"
+			>
+				{titlePre}
+				{
+					titleAccent && (
+						<>
+							{" "}
+							<span class="font-serif italic normal-case tracking-tight font-normal text-primary/90">
+								{titleAccent}
+							</span>
+						</>
+					)
+				}
+			</h2>
+		</div>
+		<div class="shrink-0">
+			<slot />
+		</div>
+	</div>
+	<Separator />
+</div>
