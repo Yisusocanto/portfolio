@@ -1,0 +1,64 @@
+---
+title: "CupoFlow"
+description: "Plataforma SaaS multi-tenant de gestión de citas, operación diaria y recuperación automática de ingresos diseñada para convertir cancelaciones de última hora en reservas confirmadas. Construida como monorepo en TypeScript con Next.js 15, NestJS 11, PostgreSQL 16 (btree_gist), Redis 7 y BullMQ."
+github: "https://github.com/Yisusocanto/cupoflow"
+live: "https://cupoflow.tech"
+techs: ["Next js", "Nest js", "TypeScript", "PostgreSQL", "Prisma", "Redis", "TailwindCSS", "Docker"]
+imageUrl: "../../../assets/cupoflow-home.png"
+type: "Proyecto Insignia Open Source • SaaS Full Stack"
+year: "2026"
+category: "project"
+isOpenSource: true
+role: "Creador y Arquitecto Full-Stack"
+highlights:
+  - "Monorepo multi-tenant pnpm + Turborepo: Next.js 15 App Router, monolito modular NestJS 11 y contratos Zod compartidos"
+  - "Prevención física de solapamientos con PostgreSQL 16 EXCLUDE USING gist (btree_gist) y rangos tstzrange con buffers"
+  - "Cascadas automáticas en BullMQ + Redis 7 enviando ofertas HOLD de 15 min por Email y Bot de Telegram con HMAC"
+  - "RBAC estricto con portal aislado para Especialistas, score de confiabilidad y analíticas financieras a 30 días"
+---
+
+import { Image } from "astro:assets"
+import TimelineMockup from "@/assets/cupoflow-timeline.png"
+import WaitlistMockup from "@/assets/cupoflow-waitlist.png"
+import AnalyticsMockup from "@/assets/cupoflow-analytics.png"
+
+**CupoFlow** es una plataforma open-source (AGPL-3.0) full-stack y multi-tenant diseñada como un **motor activo de recuperación de huecos**, en lugar de un calendario pasivo. Cuando un cliente cancela una cita, CupoFlow bloquea el intervalo liberado en PostgreSQL, dispara una cascada de ofertas exclusivas por tiempo limitado hacia la lista de espera mediante BullMQ y convierte el tiempo muerto en ingresos confirmados. El repositorio es un monorepo en TypeScript listo para producción que incluye un tenant de demostración con 30 días de historial operativo (**Clínica Aura Dental & Estética**).
+
+<Image src={TimelineMockup} alt="Timeline de operación diaria de CupoFlow — Agenda multi-especialista, KPIs y alertas de cierre" />
+
+<div id="the-problem">
+## EL PROBLEMA
+</div>
+
+Los negocios basados en citas —clínicas dentales y estéticas, barberías, estudios de fisioterapia y centros de bienestar— pierden ingresos recurrentes cada semana por cancelaciones de última hora y ausencias (*no-shows*). Las herramientas tradicionales dejan tres brechas críticas sin resolver:
+
+- **Calendarios pasivos que no recuperan ingresos**: La mayoría de los agendadores simplemente vuelven a abrir el bloque cancelado esperando a que alguien lo note. En la práctica, recepción termina enviando mensajes de WhatsApp y llamando manualmente para intentar llenar el vacío.
+- **Condiciones de carrera en la capa de aplicación**: Depender únicamente de validaciones `SELECT`-y-luego-`INSERT` expone el sistema a reservas duplicadas cuando dos clientes reservan el mismo horario —o una oferta de lista de espera compite con una reserva pública— en el mismo instante.
+- **Sin atribución financiera real**: Casi ningún calendario mide el impacto económico. Los dueños no pueden diferenciar entre reservas regulares completadas, horas perdidas sin rescatar, ocupación neta real por especialista e ingresos efectivamente recuperados desde la lista de espera.
+
+<Image src={WaitlistMockup} alt="Consola de lista de espera y ofertas activas de CupoFlow — Solicitudes prioritarias, ofertas HOLD y logs de notificación" />
+
+<div id="the-solution">
+## LA SOLUCIÓN
+</div>
+
+Diseñé **CupoFlow** como un monorepo con `pnpm` y `Turborepo` que unifica un frontend en **Next.js 15** (App Router), un monolito modular en **NestJS 11** y un paquete compartido `@cupoflow/shared` con esquemas Zod, transiciones de estado, normalización telefónica y puntuación de confiabilidad:
+
+- **Núcleo multi-tenant agnóstico al sector**: Modela entidades genéricas (`Specialists`, `Services` con duración al cliente + buffer de preparación, `ScheduleTemplates`, `WorkingHours`, `TimeOffBlocks`, `Customers`, `Appointments`, `WaitlistEntries` y `WaitlistOffers`), adaptable a cualquier negocio de servicios con sobrescrituras de duración, buffer y precio por especialista.
+- **Reserva pública sin registro y enlaces de autogestión**: Flujo público en `/book/[slug]` con cálculo de horarios en vivo, opción de "cualquier especialista disponible", formato telefónico internacional e inscripción en lista de espera para días llenos, acompañado de enlaces de un clic en `/manage/[token]` y `/claim/[token]`.
+- **Timeline operativo diario y portal aislado de especialistas**: Panel en `/dashboard` con KPIs en vivo, alertas de citas pasadas pendientes de cierre, bloques de preparación, edición de notas en línea y resolución en un clic (`CONFIRMED -> COMPLETED` o `NO_SHOW`). Las cuentas `SPECIALIST` acceden únicamente a su propia agenda, bloqueos de tiempo y analíticas financieras.
+- **Cascadas automáticas de recuperación de 15 minutos**: Al cancelarse una cita, BullMQ encola trabajos con retardo que crean una oferta exclusiva `HOLD` (TTL de 15 minutos por defecto), envían el enlace de reclamo por Email (SMTP/Resend) o Telegram y avanzan automáticamente al siguiente candidato si expira o se rechaza.
+- **Analíticas de recuperación financiera y simulador ROI**: Tableros a 30 días que comparan ingresos regulares completados, **ingresos rescatados por lista de espera**, horas netas perdidas, tasa de conversión y ocupación real frente a la capacidad laboral neta, junto a una calculadora interactiva de ROI en la landing.
+
+<Image src={AnalyticsMockup} alt="Analíticas de recuperación financiera de CupoFlow — Ingresos rescatados, horas perdidas y ocupación por especialista" />
+
+<div id="technical-challenges">
+## DESAFÍOS TÉCNICOS
+</div>
+
+Construir un SaaS de agendamiento multi-tenant con garantías estrictas de consistencia y flujos asíncronos de recuperación implicó resolver desafíos profundos de backend e infraestructura:
+
+- **Concurrencia a nivel de base de datos y bloqueos GiST con buffer**: Para eliminar el *double-booking* de raíz en vez de confiar en cheques optimistas, cada cita persiste `starts_at`, `ends_at` y `blocked_ends_at` (`ends_at + buffer_minutes`) junto a una columna generada `tstzrange(starts_at, blocked_ends_at, '[)')`. Una restricción parcial `EXCLUDE USING gist` (`btree_gist`) en PostgreSQL 16 impide solapamientos entre filas en estado `HOLD`, `PENDING`, `CONFIRMED` e `IN_PROGRESS` (mapeando `SQLSTATE 23P01` a `409 Conflict`). Modelar las ofertas de lista de espera como filas `HOLD` dentro de la misma tabla `appointments` —sumado a `pg_advisory_xact_lock` en transiciones críticas— garantiza que compitan bajo exactamente el mismo bloqueo físico que las reservas públicas.
+- **Motor dinámico de disponibilidad UTC y zonas horarias**: Sin tablas frágiles de slots pregenerados, el motor calcula disponibilidad bajo demanda. Los instantes concretos se almacenan en UTC (`TIMESTAMPTZ`), mientras que los horarios semanales recurrentes (`working_hours`) se guardan como hora local proyectada a UTC con **Luxon** según la zona horaria IANA del negocio. El algoritmo resta `time_off_blocks` y citas activas, aplica sobrescrituras de `specialist_services` y bloquea horas pasadas con `minStartUtcMs: Date.now()`.
+- **Colas asíncronas idempotentes (BullMQ + Redis 7)**: Tres colas desacopladas (`cupoflow-waitlist`, `cupoflow-reminders` y `cupoflow-notifications`) gestionan la recuperación de huecos, expiraciones de TTL y recordatorios anti-ausencia de 24h y 3h usando `jobId` deterministas para cancelarlos limpiamente al reprogramar o reclamar. Cada envío registra un `notification_logs` auditable con `idempotency_key` único, y la vinculación con Telegram utiliza deep links `/start <token>` stateless firmados con HMAC-SHA256 y verificados con `timingSafeEqual`.
+- **Seguridad multi-tenant, rotación de sesiones y RBAC aislado**: Las 14 tablas del tenant exigen `tenant_id` no nulo e índices únicos compuestos. El frontend mantiene los access tokens JWT exclusivamente en memoria de React (`useRef`), respaldados por cookies de refresco `HttpOnly` `SameSite=Lax` rotadas y almacenadas con hash SHA-256 en PostgreSQL. En logins multi-workspace se verifica la contraseña contra cada cuenta coincidente antes de devolver `WORKSPACE_SELECTION_REQUIRED`, evitando filtrar membresías ajenas. Las reglas de dominio y garantías de concurrencia están validadas con pruebas unitarias (Vitest/Jest) y 7 suites de integración sobre PostgreSQL y Redis reales.

@@ -1,0 +1,64 @@
+---
+title: "CupoFlow"
+description: "A multi-tenant appointment scheduling, operations management, and automated revenue recovery SaaS built to turn last-minute cancellations into confirmed bookings. Engineered as a TypeScript monorepo with Next.js 15, NestJS 11, PostgreSQL 16 (btree_gist), Redis 7, and BullMQ."
+github: "https://github.com/Yisusocanto/cupoflow"
+live: "https://cupoflow.tech"
+techs: ["Next js", "Nest js", "TypeScript", "PostgreSQL", "Prisma", "Redis", "TailwindCSS", "Docker"]
+imageUrl: "../../../assets/cupoflow-home.png"
+type: "Flagship Open Source • Full Stack SaaS"
+year: "2026"
+category: "project"
+isOpenSource: true
+role: "Creator & Full-Stack Architect"
+highlights:
+  - "Multi-tenant pnpm + Turborepo monorepo: Next.js 15 App Router, NestJS 11 modular monolith & shared Zod contracts"
+  - "Physical overlap prevention via PostgreSQL 16 EXCLUDE USING gist (btree_gist) & buffer-inclusive tstzrange locks"
+  - "Automated BullMQ + Redis 7 waitlist cascades issuing 15-min HOLD offers over Email & HMAC-linked Telegram Bot"
+  - "Strict RBAC with isolated Specialist portal, customer reliability scoring & 30-day financial recovery analytics"
+---
+
+import { Image } from "astro:assets"
+import TimelineMockup from "@/assets/cupoflow-timeline.png"
+import WaitlistMockup from "@/assets/cupoflow-waitlist.png"
+import AnalyticsMockup from "@/assets/cupoflow-analytics.png"
+
+**CupoFlow** is an open-source (AGPL-3.0), full-stack multi-tenant scheduling platform engineered as an active **gap-filling engine** rather than a passive calendar. When a client cancels an appointment, CupoFlow locks the freed interval inside PostgreSQL, automatically cascades exclusive time-boxed offers to prioritized waitlist candidates via BullMQ, and converts idle slots into confirmed revenue. The repository ships as a production-ready TypeScript monorepo featuring a seeded 30-day demo tenant (**Clínica Aura Dental & Estética**).
+
+<Image src={TimelineMockup} alt="CupoFlow Daily Operations Timeline — Multi-Specialist Schedule, KPIs & Overdue Alerts" />
+
+<div id="the-problem">
+## THE PROBLEM
+</div>
+
+Service businesses—such as dental and aesthetic clinics, barbershops, physiotherapy studios, and wellness centers—lose significant recurring revenue every week to last-minute cancellations and no-shows. Existing booking tools leave three critical gaps unsolved:
+
+- **Passive Calendars Don't Recover Revenue**: Standard schedulers simply reopen a cancelled time slot and wait for someone to stumble across it. In practice, reception teams fall back to manual WhatsApp messages and phone trees to salvage gaps.
+- **Race Conditions at the Application Layer**: Relying solely on `SELECT`-then-`INSERT` checks exposes booking systems to double-bookings whenever two customers reserve the same slot—or a waitlist offer competes with a public booking—at the exact same millisecond.
+- **Blind Financial Attribution**: Most appointment calendars track counts rather than impact. Owners cannot distinguish between regular completed bookings, unrecovered lost hours, net specialist occupancy, and revenue actually rescued from cancellations.
+
+<Image src={WaitlistMockup} alt="CupoFlow Waitlist & Recovery Offers Console — Priority Requests, Live HOLD Offers & Notification Logs" />
+
+<div id="the-solution">
+## THE SOLUTION
+</div>
+
+I architected **CupoFlow** as a `pnpm` + `Turborepo` monorepo uniting a **Next.js 15** App Router frontend, a domain-separated **NestJS 11** modular monolith backend, and a shared `@cupoflow/shared` package enforcing Zod schemas, state transitions, phone normalization, and reliability scoring across both runtimes:
+
+- **Industry-Agnostic Multi-Tenant Core**: Models generic `Specialists`, `Services` (client-facing duration + preparation buffer), `ScheduleTemplates`, `WorkingHours`, `TimeOffBlocks`, `Customers`, `Appointments`, `WaitlistEntries`, and `WaitlistOffers`—adaptable to any appointment-driven business with per-specialist duration, buffer, and price overrides.
+- **Frictionless Public Booking & Self-Service Links**: Registration-free booking at `/book/[slug]` with live slot computation, "any available specialist" matching, international phone hints, and waitlist enrollment on full days—paired with one-click `/manage/[token]` and `/claim/[token]` self-service flows.
+- **Daily Operations Timeline & Isolated Specialist Portal**: Multi-specialist operational timeline at `/dashboard` featuring live KPI cards, overdue unclosed-appointment alerts, preparation buffer blocks, inline notes editing, and one-click resolution (`CONFIRMED -> COMPLETED` or `NO_SHOW`). `SPECIALIST` accounts see only their own schedule, time-off blocks, and financial analytics.
+- **Automated 15-Minute Recovery Cascades**: Cancellations enqueue delayed BullMQ jobs that place an exclusive `HOLD` offer (15-minute default TTL), dispatch claim links over Email (SMTP/Resend) or Telegram, and advance automatically to the next candidate on decline or expiration.
+- **Financial Recovery Analytics & ROI Simulator**: 30-day dashboards comparing completed regular revenue, **recovered waitlist revenue**, net lost hours, waitlist conversion rate, and real specialist occupancy against net working capacity—alongside an interactive landing-page ROI calculator.
+
+<Image src={AnalyticsMockup} alt="CupoFlow Financial Recovery Analytics — Recovered Revenue, Lost Hours & Specialist Occupancy" />
+
+<div id="technical-challenges">
+## TECHNICAL CHALLENGES
+</div>
+
+Building a multi-tenant scheduling SaaS with hard consistency guarantees and asynchronous recovery workflows involved solving several deep backend and systems challenges:
+
+- **Database-Enforced Concurrency & Buffer-Inclusive GiST Locks**: To eliminate double-bookings physically rather than optimistically, every appointment persists `starts_at`, `ends_at`, and `blocked_ends_at` (`ends_at + buffer_minutes`) alongside a generated `tstzrange(starts_at, blocked_ends_at, '[)')` column. A partial PostgreSQL 16 `EXCLUDE USING gist` constraint (`btree_gist`) enforces non-overlapping intervals across `HOLD`, `PENDING`, `CONFIRMED`, and `IN_PROGRESS` rows (`SQLSTATE 23P01` mapped cleanly to `409 Conflict`). Storing waitlist offers as unified `HOLD` rows in the same `appointments` table—combined with `pg_advisory_xact_lock` on critical transitions—ensures temporary offers compete under the exact same database lock as public bookings.
+- **Dynamic UTC/Timezone Availability Engine**: Rather than maintaining fragile pre-generated slot tables, the availability engine computes slots on demand. Concrete instants are stored in UTC (`TIMESTAMPTZ`), while recurring weekly `working_hours` are stored as local wall-clock strings projected onto UTC via **Luxon** using each tenant's IANA timezone. The engine subtracts `time_off_blocks` and active appointments, applies `specialist_services` overrides, and enforces `minStartUtcMs: Date.now()` so elapsed slots are never offered.
+- **Idempotent Asynchronous Queues (BullMQ + Redis 7)**: Three decoupled BullMQ queues (`cupoflow-waitlist`, `cupoflow-reminders`, `cupoflow-notifications`) handle cancellation recovery, TTL expirations, and 24h/3h anti-no-show reminders with deterministic `jobId`s so pending jobs can be cancelled cleanly on reschedule or early claim. Outbound deliveries write auditable `notification_logs` keyed by a unique `idempotency_key`, and Telegram pairing uses stateless HMAC-SHA256 `/start <token>` deep links verified with `timingSafeEqual`.
+- **Multi-Tenant Security, Session Rotation & Isolated RBAC**: Every one of the 14 tenant-owned tables enforces non-nullable `tenant_id` scoping and composite unique indexes. The frontend keeps short-lived JWT access tokens strictly in React memory (`useRef`), backed by SHA-256 hashed rotating `HttpOnly` `SameSite=Lax` refresh cookies in PostgreSQL. Multi-workspace accounts verify passwords against every matching tenant before returning `WORKSPACE_SELECTION_REQUIRED` without leaking unrelated memberships. Core domain rules and concurrency guarantees are verified across unit suites (Vitest/Jest) and 7 integration suites running against real PostgreSQL and Redis instances.

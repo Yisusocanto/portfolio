@@ -4,12 +4,18 @@ import type { Lang } from "@/i18n/utils";
 export const WORK_ORDER = ["todo-technology", "carniceria-la-parada"] as const;
 export const PROJECT_ORDER = [
 	"pixel-reviews",
+	"cupoflow",
 	"gosh",
 	"fialo",
 	"venezuela-tasas-bot",
 	"venezuela-tasas",
 	"smart-link",
 ] as const;
+
+export const FLAGSHIP_SLUGS: ReadonlySet<string> = new Set([
+	"pixel-reviews",
+	"cupoflow",
+]);
 
 export interface ProjectItem {
 	slug: string;

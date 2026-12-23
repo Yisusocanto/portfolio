@@ -108,7 +108,7 @@ const extraCount = variant === "grid" ? Math.max(0, data.techs.length - 4) : 0;
 		<article
 			class="border border-primary/20 bg-surface transition-colors duration-300 hover:border-primary/45 group flex flex-col"
 			data-reveal
-			style={`--reveal-delay: ${(index % 3) * 90};`}
+			style={`--reveal-delay: ${(index % 2) * 90};`}
 		>
 			<a href={href} class="flex flex-col h-full">
 				<div class="overflow-hidden border-b border-primary/15 aspect-16/9 bg-surface">
@@ -188,6 +188,11 @@ const extraCount = variant === "grid" ? Math.max(0, data.techs.length - 4) : 0;
 						{paddedIndex} — {data.type}
 					</span>
 					<div class="flex items-center gap-2">
+						{isFlagship && (
+							<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-alert/50 text-alert bg-alert/5">
+								{t("card.flagship")}
+							</span>
+						)}
 						{data.isOpenSource && (
 							<span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-primary/20 text-primary/75">
 								{t("card.openSource")}

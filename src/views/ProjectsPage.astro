@@ -4,7 +4,7 @@ import ProjectCard from "@/components/ProjectCard.astro";
 import Separator from "@/components/ui/Separator.astro";
 import Button from "@/components/ui/Button.astro";
 import { ArrowRight } from "@lucide/astro";
-import { getAllOrdered, getPersonal, getWork } from "@/lib/projects";
+import { FLAGSHIP_SLUGS, getAllOrdered, getPersonal, getWork } from "@/lib/projects";
 import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
 
 interface Props {
@@ -88,7 +88,13 @@ const [workExperiences, personalProjects, allProjects] = await Promise.all([
 			<div class="flex flex-col gap-10">
 				{
 					personalProjects.map((project, i) => (
-						<ProjectCard project={project} lang={lang} index={i} variant="list" />
+						<ProjectCard
+							project={project}
+							lang={lang}
+							index={i}
+							variant="list"
+							isFlagship={FLAGSHIP_SLUGS.has(project.slug)}
+						/>
 					))
 				}
 			</div>

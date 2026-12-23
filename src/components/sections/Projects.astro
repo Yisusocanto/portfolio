@@ -3,7 +3,7 @@ import ProjectCard from "@/components/ProjectCard.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import Button from "@/components/ui/Button.astro";
 import { ArrowRight } from "@lucide/astro";
-import { getAllOrdered, getPersonal } from "@/lib/projects";
+import { FLAGSHIP_SLUGS, getAllOrdered, getPersonal } from "@/lib/projects";
 import { localizePath, useTranslations, type Lang } from "@/i18n/utils";
 
 interface Props {
@@ -16,8 +16,10 @@ const t = useTranslations(lang);
 const personalProjects = await getPersonal(lang);
 const allProjects = await getAllOrdered(lang);
 
-const flagship = personalProjects[0];
-const secondary = personalProjects.slice(1, 4);
+const flagships = personalProjects.filter((p) => FLAGSHIP_SLUGS.has(p.slug));
+const secondary = personalProjects
+	.filter((p) => !FLAGSHIP_SLUGS.has(p.slug))
+	.slice(0, 2);
 const projectsHref = localizePath("/projects", lang);
 ---
 
@@ -36,25 +38,25 @@ const projectsHref = localizePath("/projects", lang);
 
 	<div class="flex flex-col gap-10">
 		{
-			flagship && (
+			flagships.map((project, idx) => (
 				<ProjectCard
-					project={flagship}
+					project={project}
 					lang={lang}
-					index={0}
+					index={idx}
 					variant="feature"
 					isFlagship={true}
 				/>
-			)
+			))
 		}
 
 		{
 			secondary.length > 0 && (
-				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 					{secondary.map((project, idx) => (
 						<ProjectCard
 							project={project}
 							lang={lang}
-							index={idx + 1}
+							index={flagships.length + idx}
 							variant="grid"
 						/>
 					))}
